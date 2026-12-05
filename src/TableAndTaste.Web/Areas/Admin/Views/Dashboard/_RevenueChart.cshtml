@@ -1,4 +1,4 @@
-@model IReadOnlyList<RevenueBar>
+@model RevenueOverview
 
 <div class="tt-card h-100">
     <div class="card-header">
@@ -6,7 +6,7 @@
             <h2 class="card-title">Revenue this week</h2>
             <p class="card-subtitle">Net sales · This week vs Last week</p>
         </div>
-        <span class="tt-status is-confirmed">+9.2%</span>
+        <span class="tt-status is-confirmed">@Model.Change</span>
     </div>
     <div class="card-body">
         <div class="tt-chart-legend mb-2">
@@ -14,7 +14,7 @@
             <span><i class="is-muted"></i> Last week</span>
         </div>
         <div class="tt-chart" role="img" aria-label="Bar chart of daily revenue in rupees. Friday and Saturday are the strongest days.">
-            @foreach (var bar in Model)
+            @foreach (var bar in Model.Bars)
             {
                 <div class="tt-chart-col">
                     <div class="tt-chart-bars">
@@ -28,8 +28,8 @@
             }
         </div>
         <div class="tt-chart-foot">
-            <span>Week to date · <strong>Rs. 546k</strong></span>
-            <span>Target · <strong>Rs. 580k</strong></span>
+            <span>Week to date · <strong>@Model.WeekToDate</strong></span>
+            <span>Target · <strong>@Model.Target</strong></span>
         </div>
     </div>
 </div>
