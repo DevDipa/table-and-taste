@@ -1,5 +1,27 @@
 @{
     var pageTitle = ViewData["Title"] as string ?? "Overview";
+    var fullName = User.FindFirstValue(AppClaimTypes.FullName)
+        ?? User.Identity?.Name
+        ?? "Staff member";
+    var initials = string.Concat(fullName
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(part => char.ToUpperInvariant(part[0])));
+    var roleName = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).FirstOrDefault() ?? "Staff";
+    var roleLabel = roleName switch
+    {
+        Roles.RestaurantOwnerAdmin => "Owner / Admin",
+        Roles.PlatformSuperAdmin => "Platform Admin",
+        Roles.RegionalManager => "Regional Manager",
+        Roles.BranchManager => "Branch Manager",
+        Roles.KitchenStaff => "Kitchen Staff",
+        Roles.Receptionist => "Receptionist",
+        Roles.Waiter => "Waiter",
+        Roles.Cashier => "Cashier",
+        Roles.Accountant => "Accountant",
+        Roles.Auditor => "Auditor",
+        _ => roleName
+    };
 }
 <header class="navbar navbar-expand-md tt-topbar">
     <div class="container-xl">
@@ -34,10 +56,10 @@
             </a>
 
             <a class="tt-user-chip" href="#">
-                <span class="tt-user-avatar">AS</span>
+                <span class="tt-user-avatar">@initials</span>
                 <span class="tt-user-copy">
-                    <strong>Aarati Sharma</strong>
-                    <span>Floor Manager</span>
+                    <strong>@fullName</strong>
+                    <span>@roleLabel</span>
                 </span>
                 <partial name="_Icon" model="@("chevron-down")" />
             </a>

@@ -1,0 +1,76 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model InviteStaffViewModel
+@{
+    ViewData["Title"] = "Invite staff";
+    var roleItems = Model.Roles.Select(role => new SelectListItem(role.Name, role.Id.ToString()));
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Manage</span>
+        <h1>Invite a teammate</h1>
+        <p>We will email an invitation with a one-time link that expires in 7 days.</p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Staff" asp-action="Index">Back to staff</a>
+    </div>
+</div>
+
+<div class="card tt-card">
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="Staff" asp-action="Invite" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Email"></label>
+                <input class="form-control" asp-for="Email" type="email" placeholder="teammate@tableandtaste.example" autocomplete="off" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="RoleId"></label>
+                    <select class="form-select" asp-for="RoleId" asp-items="roleItems">
+                        <option value="">Choose a role</option>
+                    </select>
+                    <span asp-validation-for="RoleId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <fieldset class="mb-4">
+                <legend class="form-label">Branches</legend>
+                @if (Model.Branches.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No branches available yet.</p>
+                }
+                else
+                {
+                    <div class="row g-2">
+                        @foreach (var branch in Model.Branches)
+                        {
+                            <div class="col-12 col-md-6">
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="BranchIds" value="@branch.Id" checked="@(Model.BranchIds.Contains(branch.Id) ? "checked" : null)" />
+                                    <span class="form-check-label">@branch.Name <span class="text-secondary">(@branch.Code)</span></span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <span asp-validation-for="BranchIds" class="text-danger small"></span>
+                }
+            </fieldset>
+
+            <div class="d-flex gap-2">
+                <button class="tt-btn tt-btn-primary" type="submit">
+                    <partial name="_Icon" model="@("mail")" />
+                    Send invitation
+                </button>
+                <a class="tt-btn" asp-area="Admin" asp-controller="Staff" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

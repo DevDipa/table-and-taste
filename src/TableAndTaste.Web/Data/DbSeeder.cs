@@ -1,0 +1,310 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using TableAndTaste.Web.Authorization;
+using TableAndTaste.Web.Models.Domain;
+using TableAndTaste.Web.Models.Identity;
+
+namespace TableAndTaste.Web.Data;
+
+public static class DbSeeder
+{
+    public static async Task InitializeAsync(
+        IServiceProvider services,
+        IConfiguration configuration,
+        IHostEnvironment environment,
+        CancellationToken cancellationToken = default)
+    {
+        using var scope = services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
+
+        if (environment.IsDevelopment())
+        {
+            await dbContext.Database.MigrateAsync(cancellationToken);
+        }
+
+        await SeedRolesAsync(scope.ServiceProvider, logger, cancellationToken);
+        await SeedPermissionsAsync(dbContext, cancellationToken);
+
+        if (environment.IsDevelopment())
+        {
+            await SeedDevelopmentOwnerAsync(
+                scope.ServiceProvider,
+                configuration,
+                logger,
+                cancellationToken);
+        }
+    }
+
+    private static async Task SeedRolesAsync(
+        IServiceProvider services,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
+
+        foreach (var definition in Roles.All)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var role = await roleManager.FindByNameAsync(definition.Name);
+            if (role is null)
+            {
+                role = new ApplicationRole(definition.Name)
+                {
+                    Description = definition.Description,
+                    IsSystemRole = true
+                };
+
+                var createResult = await roleManager.CreateAsync(role);
+                if (!createResult.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Could not create role '{definition.Name}': {DescribeErrors(createResult)}");
+                }
+
+                logger.LogInformation("Created system role {Role}.", definition.Name);
+                continue;
+            }
+
+            var requiresUpdate = false;
+            if (!string.Equals(role.Description, definition.Description, StringComparison.Ordinal))
+            {
+                role.Description = definition.Description;
+                requiresUpdate = true;
+            }
+
+            if (!role.IsSystemRole)
+            {
+                role.IsSystemRole = true;
+                requiresUpdate = true;
+            }
+
+            if (!requiresUpdate)
+            {
+                continue;
+            }
+
+            var updateResult = await roleManager.UpdateAsync(role);
+            if (!updateResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Could not update role '{definition.Name}': {DescribeErrors(updateResult)}");
+            }
+        }
+    }
+
+    private static async Task SeedPermissionsAsync(
+        ApplicationDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var existingPermissions = await dbContext.Permissions
+            .ToListAsync(cancellationToken);
+        var permissionsByKey = existingPermissions
+            .ToDictionary(permission => permission.Key, StringComparer.Ordinal);
+
+        foreach (var definition in Permissions.All)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!permissionsByKey.TryGetValue(definition.Key, out var permission))
+            {
+                permission = new Permission
+                {
+                    Key = definition.Key,
+                    Module = definition.Module,
+                    Description = definition.Description
+                };
+
+                dbContext.Permissions.Add(permission);
+                permissionsByKey[definition.Key] = permission;
+                continue;
+            }
+
+            if (!string.Equals(permission.Module, definition.Module, StringComparison.Ordinal))
+            {
+                permission.Module = definition.Module;
+            }
+
+            if (!string.Equals(permission.Description, definition.Description, StringComparison.Ordinal))
+            {
+                permission.Description = definition.Description;
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        var rolesByName = (await dbContext.Roles
+                .OfType<ApplicationRole>()
+                .ToListAsync(cancellationToken))
+            .ToDictionary(role => role.Name!, StringComparer.Ordinal);
+
+        var existingRolePermissions = await dbContext.RolePermissions
+            .ToListAsync(cancellationToken);
+        var existingPairs = existingRolePermissions
+            .Select(rolePermission => (rolePermission.RoleId, rolePermission.PermissionId))
+            .ToHashSet();
+        var desiredPairs = new HashSet<(Guid RoleId, Guid PermissionId)>();
+
+        foreach (var (roleName, permissionKeys) in RolePermissionMap.All)
+        {
+            if (!rolesByName.TryGetValue(roleName, out var role))
+            {
+                throw new InvalidOperationException(
+                    $"Role '{roleName}' is required by the permission map but does not exist.");
+            }
+
+            foreach (var permissionKey in permissionKeys)
+            {
+                if (!permissionsByKey.TryGetValue(permissionKey, out var permission))
+                {
+                    throw new InvalidOperationException(
+                        $"Permission '{permissionKey}' is required by role '{roleName}' but is not defined.");
+                }
+
+                var pair = (role.Id, permission.Id);
+                desiredPairs.Add(pair);
+
+                if (!existingPairs.Contains(pair))
+                {
+                    dbContext.RolePermissions.Add(new RolePermission
+                    {
+                        RoleId = role.Id,
+                        PermissionId = permission.Id
+                    });
+                }
+            }
+        }
+
+        var systemRoleIds = rolesByName.Values
+            .Where(role => role.IsSystemRole)
+            .Select(role => role.Id)
+            .ToHashSet();
+
+        foreach (var rolePermission in existingRolePermissions)
+        {
+            var pair = (rolePermission.RoleId, rolePermission.PermissionId);
+            if (systemRoleIds.Contains(rolePermission.RoleId) && !desiredPairs.Contains(pair))
+            {
+                dbContext.RolePermissions.Remove(rolePermission);
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private static async Task SeedDevelopmentOwnerAsync(
+        IServiceProvider services,
+        IConfiguration configuration,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var email = configuration["Bootstrap:OwnerEmail"];
+        var password = configuration["Bootstrap:OwnerPassword"];
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            logger.LogInformation(
+                "Development bootstrap owner is not configured. Set Bootstrap:OwnerEmail and Bootstrap:OwnerPassword with user-secrets to create it.");
+            return;
+        }
+
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var dbContext = services.GetRequiredService<ApplicationDbContext>();
+
+        var existingUser = await userManager.FindByEmailAsync(email.Trim());
+        if (existingUser is not null)
+        {
+            logger.LogInformation("Development bootstrap owner already exists.");
+            return;
+        }
+
+        var organizationName = configuration["Bootstrap:OrganizationName"] ?? "Table & Taste";
+        var branchName = configuration["Bootstrap:BranchName"] ?? "Birtamode";
+        var branchCode = configuration["Bootstrap:BranchCode"] ?? "BTT-01";
+        var ownerFullName = configuration["Bootstrap:OwnerFullName"] ?? "Development Owner";
+
+        var organization = await dbContext.RestaurantOrganizations
+            .FirstOrDefaultAsync(
+                candidate => candidate.Name == organizationName,
+                cancellationToken);
+
+        if (organization is null)
+        {
+            organization = new RestaurantOrganization
+            {
+                Name = organizationName,
+                LegalName = organizationName,
+                TimeZone = "Asia/Kathmandu",
+                Status = "Active"
+            };
+
+            dbContext.RestaurantOrganizations.Add(organization);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        var branch = await dbContext.Branches
+            .FirstOrDefaultAsync(
+                candidate => candidate.OrganizationId == organization.Id && candidate.Code == branchCode,
+                cancellationToken);
+
+        if (branch is null)
+        {
+            branch = new Branch
+            {
+                OrganizationId = organization.Id,
+                Name = branchName,
+                Code = branchCode,
+                TimeZone = "Asia/Kathmandu",
+                Status = "Active"
+            };
+
+            dbContext.Branches.Add(branch);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        var owner = new ApplicationUser
+        {
+            UserName = email.Trim(),
+            Email = email.Trim(),
+            EmailConfirmed = true,
+            FullName = ownerFullName,
+            OrganizationId = organization.Id,
+            IsActive = true,
+            MustChangePassword = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var createResult = await userManager.CreateAsync(owner, password);
+        if (!createResult.Succeeded)
+        {
+            logger.LogError(
+                "Development bootstrap owner could not be created: {Errors}",
+                DescribeErrors(createResult));
+            return;
+        }
+
+        var roleResult = await userManager.AddToRoleAsync(owner, Roles.RestaurantOwnerAdmin);
+        if (!roleResult.Succeeded)
+        {
+            logger.LogError(
+                "Development bootstrap owner role could not be assigned: {Errors}",
+                DescribeErrors(roleResult));
+            return;
+        }
+
+        dbContext.UserBranchAssignments.Add(new UserBranchAssignment
+        {
+            UserId = owner.Id,
+            BranchId = branch.Id,
+            AssignmentType = BranchAssignmentType.Manager
+        });
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Development bootstrap owner was created.");
+    }
+
+    private static string DescribeErrors(IdentityResult result) =>
+        string.Join("; ", result.Errors.Select(error => $"{error.Code}: {error.Description}"));
+}

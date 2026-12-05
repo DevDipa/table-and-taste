@@ -1,0 +1,83 @@
+@model AcceptInvitationViewModel
+@{
+    ViewData["Title"] = "Accept invitation";
+}
+
+<span class="tt-eyebrow">Staff invitation</span>
+<h1>Join @Model.OrganizationName.</h1>
+<p class="auth-intro">
+    You have been invited as <strong>@Model.RoleName</strong>
+    for <strong>@Model.BranchNames</strong>.
+    Choose a password to finish setting up your account.
+</p>
+
+<form class="auth-form" asp-controller="Invitation" asp-action="Accept" method="post" novalidate>
+    <input type="hidden" asp-for="Token" />
+    <input type="hidden" asp-for="Email" />
+    <input type="hidden" asp-for="RoleName" />
+    <input type="hidden" asp-for="BranchNames" />
+    <input type="hidden" asp-for="OrganizationName" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Email"></label>
+        <div class="position-relative">
+            <svg class="icon input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#tt-icon-mail"></use>
+            </svg>
+            <input class="form-control" asp-for="Email" type="email" readonly />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="FullName"></label>
+        <div class="position-relative">
+            <svg class="icon input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#tt-icon-user"></use>
+            </svg>
+            <input class="form-control" asp-for="FullName" type="text" placeholder="Your full name" autocomplete="name" autofocus />
+        </div>
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Password"></label>
+        <div class="position-relative">
+            <svg class="icon input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#tt-icon-lock"></use>
+            </svg>
+            <input class="form-control" asp-for="Password" type="password" placeholder="At least 12 characters" autocomplete="new-password" />
+            <button class="auth-password-toggle" type="button" data-password-toggle="Password" aria-label="Show password">
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <use href="#tt-icon-eye"></use>
+                </svg>
+            </button>
+        </div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-4">
+        <label class="form-label" asp-for="ConfirmPassword"></label>
+        <div class="position-relative">
+            <svg class="icon input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <use href="#tt-icon-lock"></use>
+            </svg>
+            <input class="form-control" asp-for="ConfirmPassword" type="password" placeholder="Confirm your password" autocomplete="new-password" />
+            <button class="auth-password-toggle" type="button" data-password-toggle="ConfirmPassword" aria-label="Show password">
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <use href="#tt-icon-eye"></use>
+                </svg>
+            </button>
+        </div>
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+    </div>
+
+    <button class="auth-submit" type="submit">Create my account</button>
+</form>
+
+<p class="auth-footnote">Use at least 12 characters with uppercase, lowercase, a number, and a symbol.</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

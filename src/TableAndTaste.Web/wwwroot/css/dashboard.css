@@ -147,6 +147,19 @@ body.dashboard-theme .page {
     transition: color 160ms ease;
 }
 
+.tt-sidebar-signout {
+    margin: 0;
+}
+
+.tt-sidebar .tt-signout-button {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 .tt-sidebar .nav-link:hover {
     background: rgba(255, 255, 255, 0.055);
     color: var(--tt-white);

@@ -1,3 +1,8 @@
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+@{
+    var canViewStaff = User.Identity?.IsAuthenticated == true &&
+        (await AuthorizationService.AuthorizeAsync(User, Permissions.Organization.UsersRead)).Succeeded;
+}
 <aside class="navbar navbar-vertical navbar-expand-lg tt-sidebar" data-bs-theme="dark" aria-label="Staff navigation">
     <div class="container-fluid">
         <a class="tt-sidebar-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-label="Table and Taste staff dashboard">
@@ -59,6 +64,15 @@
 
                 <div class="tt-sidebar-section">Manage</div>
                 <ul class="navbar-nav">
+                    @if (canViewStaff)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Admin" asp-controller="Staff" asp-action="Index">
+                                <partial name="_Icon" model="@("user-plus")" />
+                                Staff &amp; access
+                            </a>
+                        </li>
+                    }
                     <li class="nav-item">
                         <a class="nav-link" href="#">
                             <partial name="_Icon" model="@("users")" />
@@ -90,10 +104,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">
-                            <partial name="_Icon" model="@("logout")" />
-                            Sign out
-                        </a>
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="tt-sidebar-signout">
+                            <button type="submit" class="nav-link tt-signout-button">
+                                <partial name="_Icon" model="@("logout")" />
+                                Sign out
+                            </button>
+                        </form>
                     </li>
                 </ul>
 

@@ -1,0 +1,12 @@
+@model string
+@{
+    ViewData["Title"] = "Invitation unavailable";
+}
+
+<span class="tt-eyebrow">Staff invitation</span>
+<h1>This invitation cannot be used.</h1>
+<p class="auth-intro">@Model</p>
+
+<p class="auth-footnote">
+    <a asp-controller="Account" asp-action="Login">Back to staff sign in</a>
+</p>

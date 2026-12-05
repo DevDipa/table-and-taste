@@ -1,3 +1,4 @@
+@model LoginViewModel
 @{
     ViewData["Title"] = "Staff login";
 }
@@ -6,57 +7,54 @@
 <h1>Welcome back, team.</h1>
 <p class="auth-intro">Sign in to see today's bookings, table status, and service notes at a glance.</p>
 
-<div class="auth-proto">
-    <partial name="_Icon" model="@("sparkles")" />
-    <span>UI prototype only. Authentication is not connected yet, so these fields do not sign anyone in.</span>
-</div>
+<form class="auth-form" asp-controller="Account" asp-action="Login" method="post" novalidate>
+    <input type="hidden" asp-for="ReturnUrl" />
 
-<form class="auth-form" data-demo-form novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
     <div class="mb-3">
-        <label class="form-label" for="email">Email address</label>
+        <label class="form-label" asp-for="Email"></label>
         <div class="position-relative">
             <svg class="icon input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <use href="#tt-icon-mail"></use>
             </svg>
-            <input class="form-control" id="email" name="email" type="email" placeholder="you@tableandtaste.example" autocomplete="username" />
+            <input class="form-control" asp-for="Email" type="email" placeholder="you@tableandtaste.example" autocomplete="username" autofocus />
         </div>
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
         <div class="d-flex align-items-center justify-content-between gap-2">
-            <label class="form-label" for="password">Password</label>
-            <a class="auth-forgot" href="#">Forgot password?</a>
+            <label class="form-label" asp-for="Password"></label>
+            <a class="auth-forgot" asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a>
         </div>
         <div class="position-relative">
             <svg class="icon input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <use href="#tt-icon-lock"></use>
             </svg>
-            <input class="form-control" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" />
-            <button class="auth-password-toggle" type="button" data-password-toggle="password" aria-label="Show password">
+            <input class="form-control" asp-for="Password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button class="auth-password-toggle" type="button" data-password-toggle="Password" aria-label="Show password">
                 <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <use href="#tt-icon-eye"></use>
                 </svg>
             </button>
         </div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
     <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
         <div class="form-check mb-0">
-            <input class="form-check-input" id="remember" name="remember" type="checkbox" />
-            <label class="form-check-label" for="remember">Keep me signed in</label>
+            <input class="form-check-input" asp-for="RememberMe" />
+            <label class="form-check-label" asp-for="RememberMe"></label>
         </div>
         <span class="auth-forgot">Staff account required</span>
     </div>
 
     <button class="auth-submit" type="submit">Sign in</button>
-    <p class="auth-footnote" data-demo-note>This is a visual prototype. Use the demo dashboard link below to explore the staff experience.</p>
-
-    <div class="auth-divider">or</div>
-
-    <a class="auth-demo-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
-        Open demo dashboard
-        <partial name="_Icon" model="@("arrow-right")" />
-    </a>
 </form>
 
-<p class="auth-footnote">No real credentials are needed for the demo. The dashboard uses sample service data.</p>
+<p class="auth-footnote">Need access? Ask your restaurant administrator for an invitation.</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,30 @@
+# Build output
+bin/
+obj/
+
+# IDE and user settings
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local configuration and secrets
+appsettings.*.local.json
+*.env
+.env
+secrets.json
+
+# Local application data (development email pickup, etc.)
+App_Data/
+
+# Test and coverage output
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# OS files
+Thumbs.db
+.DS_Store

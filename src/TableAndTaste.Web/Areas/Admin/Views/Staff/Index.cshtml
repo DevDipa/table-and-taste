@@ -1,0 +1,156 @@
+@model StaffIndexViewModel
+@{
+    ViewData["Title"] = "Staff & access";
+}
+
+@if (TempData["StaffSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+@if (TempData["StaffError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Manage</span>
+        <h1>Staff &amp; access</h1>
+        <p>Invite teammates, assign their role and branches, and control who can sign in.</p>
+    </div>
+    @if (Model.CanManage)
+    {
+        <div class="tt-page-actions">
+            <a class="tt-btn tt-btn-primary" asp-area="Admin" asp-controller="Staff" asp-action="Invite">
+                <partial name="_Icon" model="@("user-plus")" />
+                Invite staff
+            </a>
+        </div>
+    }
+</div>
+
+<div class="card tt-card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">Team members</h2>
+        <span class="card-subtitle">@Model.Members.Count account(s) across @Model.BranchCount branch(es)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Role</th>
+                    <th>Branches</th>
+                    <th>Status</th>
+                    <th>Last sign-in</th>
+                    @if (Model.CanManage)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model.Members)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <strong>@member.FullName @(member.IsSelf ? "(you)" : string.Empty)</strong>
+                                <span class="text-secondary">@member.Email</span>
+                            </div>
+                        </td>
+                        <td>@member.RoleName</td>
+                        <td>@member.BranchNames</td>
+                        <td>
+                            @if (member.IsActive)
+                            {
+                                <span class="badge bg-success-lt">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-lt">Inactive</span>
+                            }
+                        </td>
+                        <td>@(member.LastLoginAtUtc?.ToString("MMM d, yyyy HH:mm") ?? "Never")</td>
+                        @if (Model.CanManage)
+                        {
+                            <td class="text-end">
+                                @if (member.IsSelf)
+                                {
+                                    <span class="text-secondary small">Current account</span>
+                                }
+                                else if (member.IsActive)
+                                {
+                                    <form asp-area="Admin" asp-controller="Staff" asp-action="Deactivate" asp-route-id="@member.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-area="Admin" asp-controller="Staff" asp-action="Reactivate" asp-route-id="@member.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+                                    </form>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (Model.Members.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(Model.CanManage ? 6 : 5)" class="text-center text-secondary py-4">No staff accounts yet.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card tt-card">
+    <div class="card-header">
+        <h2 class="card-title">Pending invitations</h2>
+        <span class="card-subtitle">@Model.PendingInvitations.Count awaiting a response</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Branches</th>
+                    <th>Expires</th>
+                    @if (Model.CanManage)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var invitation in Model.PendingInvitations)
+                {
+                    <tr>
+                        <td>@invitation.Email</td>
+                        <td>@invitation.RoleName</td>
+                        <td>@invitation.BranchNames</td>
+                        <td>@invitation.ExpiresAtUtc.ToString("MMM d, yyyy")</td>
+                        @if (Model.CanManage)
+                        {
+                            <td class="text-end">
+                                <form asp-area="Admin" asp-controller="Staff" asp-action="RevokeInvitation" asp-route-id="@invitation.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Revoke</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (Model.PendingInvitations.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(Model.CanManage ? 5 : 4)" class="text-center text-secondary py-4">No pending invitations.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
