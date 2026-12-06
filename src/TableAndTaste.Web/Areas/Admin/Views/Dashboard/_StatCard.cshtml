@@ -3,10 +3,13 @@
 <div class="tt-card tt-stat-card">
     <div class="tt-stat-top">
         <span class="tt-stat-icon"><partial name="_Icon" model="Model.Icon" /></span>
-        <span class="tt-stat-trend @(Model.IsDown ? "is-down" : string.Empty)">
-            <partial name="_Icon" model="@(Model.IsDown ? "chevron-down" : "arrow-up")" />
-            @Model.Trend
-        </span>
+        @if (!string.IsNullOrWhiteSpace(Model.Trend))
+        {
+            <span class="tt-stat-trend @(Model.IsDown ? "is-down" : string.Empty)">
+                <partial name="_Icon" model="@(Model.IsDown ? "chevron-down" : "arrow-up")" />
+                @Model.Trend
+            </span>
+        }
     </div>
     <p class="tt-stat-label">@Model.Label</p>
     <p class="tt-stat-value">@Model.Value</p>

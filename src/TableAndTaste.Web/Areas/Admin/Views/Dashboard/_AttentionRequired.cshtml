@@ -1,0 +1,39 @@
+@model IReadOnlyList<AttentionItem>
+
+<div class="tt-card h-100">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Attention required</h2>
+            <p class="card-subtitle">Prioritised by urgency</p>
+        </div>
+        <span class="tt-sample-tag">Sample</span>
+    </div>
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <p class="tt-empty-state">No operational alerts right now.</p>
+        }
+        else
+        {
+            <ul class="tt-alert-list">
+                @foreach (var item in Model)
+                {
+                    <li class="tt-alert @item.SeverityClass">
+                        <span class="tt-alert-icon"><partial name="_Icon" model="item.Icon" /></span>
+                        <span class="tt-alert-copy">
+                            <span class="tt-alert-top">
+                                <strong>@item.Title</strong>
+                                <span class="tt-alert-severity">@item.Severity</span>
+                            </span>
+                            <span class="tt-alert-detail">@item.Detail</span>
+                            <span class="tt-alert-meta">@item.Meta</span>
+                        </span>
+                        <a class="tt-row-action" href="@item.Url" aria-label="Open @item.Title">
+                            <partial name="_Icon" model="@("chevron-right")" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

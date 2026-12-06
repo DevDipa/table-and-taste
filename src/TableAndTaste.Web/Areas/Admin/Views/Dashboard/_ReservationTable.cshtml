@@ -3,13 +3,19 @@
 <div class="tt-card h-100">
     <div class="card-header">
         <div>
-            <h2 class="card-title">Today's reservations</h2>
-            <p class="card-subtitle">@Model.Count upcoming bookings · main hall, cabins &amp; counter</p>
+            <h2 class="card-title">Upcoming reservations</h2>
+            <p class="card-subtitle">@Model.Count bookings · earliest arrivals first</p>
         </div>
-        <a class="tt-card-link" href="#">
-            View all
-            <partial name="_Icon" model="@("chevron-right")" />
-        </a>
+        <div class="tt-card-head-actions">
+            <a class="tt-card-link" href="#">
+                <partial name="_Icon" model="@("calendar-plus")" />
+                New
+            </a>
+            <a class="tt-card-link" href="#">
+                View all
+                <partial name="_Icon" model="@("chevron-right")" />
+            </a>
+        </div>
     </div>
     <div class="table-responsive">
         <table class="table tt-table table-vcenter table-nowrap">

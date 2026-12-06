@@ -1,12 +1,13 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Overview";
+    var expectedGuests = Model.Reservations.Sum(r => r.PartySize);
 }
 
 <div class="tt-demo-banner">
     <div>
         <partial name="_Icon" model="@("sparkles")" />
-        <span><strong>Demo data.</strong> This staff desk shows sample service figures and guests for Table &amp; Taste, Birtamode.</span>
+        <span><strong>Demo data.</strong> Sample service figures and guests for Table &amp; Taste, Birtamode. Items marked <em>Sample</em> are placeholders, not live data.</span>
     </div>
     <a asp-area="" asp-controller="Home" asp-action="Index">View public site</a>
 </div>
@@ -15,7 +16,12 @@
     <div>
         <span class="tt-eyebrow mb-2">@Model.ServiceDate</span>
         <h1>Namaste, @Model.GreetingName.</h1>
-        <p>@Model.ServiceNote · @Model.Reservations.Sum(r => r.PartySize) guests expected today</p>
+        <p>@Model.ServiceNote</p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("calendar-event")" />
+            <strong>@Model.Reservations.Count</strong> upcoming reservations ·
+            <strong>@expectedGuests</strong> guests expected today
+        </p>
     </div>
     <div class="tt-page-actions">
         <a class="tt-btn" href="#">
@@ -39,28 +45,40 @@
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-12 col-xl-8">
-        <partial name="_RevenueChart" model="Model.RevenueBars" />
-    </div>
-    <div class="col-12 col-xl-4">
-        <partial name="_FloorStatus" model="Model.FloorZones" />
+    <div class="col-12">
+        <partial name="_OrderPipeline" model="Model.Orders" />
     </div>
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-12 col-xl-8">
-        <partial name="_ReservationTable" model="Model.Reservations" />
+        <partial name="_RevenueChart" model="Model.Revenue" />
     </div>
     <div class="col-12 col-xl-4">
-        <partial name="_PopularDishes" model="Model.PopularDishes" />
+        <partial name="_FloorStatus" model="Model.Floor" />
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-xl-7">
+        <partial name="_ReservationTable" model="Model.Reservations" />
+    </div>
+    <div class="col-12 col-xl-5">
+        <partial name="_AttentionRequired" model="Model.Attention" />
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-xl-7">
+        <partial name="_StaffActivity" model="Model.StaffActivity" />
+    </div>
+    <div class="col-12 col-xl-5">
+        <partial name="_QuickActions" model="Model.QuickActions" />
     </div>
 </div>
 
 <div class="row g-3">
-    <div class="col-12 col-xl-7">
-        <partial name="_ActivityFeed" model="Model.Activity" />
-    </div>
-    <div class="col-12 col-xl-5">
-        <partial name="_QuickActions" model="Model.QuickActions" />
+    <div class="col-12 col-xl-6">
+        <partial name="_PopularDishes" model="Model.PopularDishes" />
     </div>
 </div>
