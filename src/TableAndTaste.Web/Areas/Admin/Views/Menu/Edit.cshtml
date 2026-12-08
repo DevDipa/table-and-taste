@@ -1,0 +1,207 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model MenuItemEditViewModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Add menu item" : "Edit menu item";
+    var categoryItems = Model.Categories.Select(category => new SelectListItem(category.Name, category.Id.ToString()));
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Menu</span>
+        <h1>@(Model.Id is null ? "Add a dish" : $"Edit {Model.Name}")</h1>
+        <p>Prices are in Nepali rupees. Featured dishes are shown on the public home page once available.</p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Menu" asp-action="Index">Back to menu</a>
+    </div>
+</div>
+
+<div class="card tt-card">
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="Menu" asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="Name"></label>
+                    <input class="form-control" asp-for="Name" maxlength="150" autofocus />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" asp-for="CategoryId"></label>
+                    <select class="form-select" asp-for="CategoryId" asp-items="categoryItems">
+                        <option value="">Choose a category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" asp-for="Sku"></label>
+                    <input class="form-control" asp-for="Sku" maxlength="48" placeholder="MOM-CHK" />
+                    <span asp-validation-for="Sku" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" asp-for="Description"></label>
+                    <textarea class="form-control" asp-for="Description" rows="3" maxlength="1000"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label" asp-for="Price"></label>
+                    <input class="form-control" asp-for="Price" type="number" min="0" step="0.01" />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" asp-for="Cost"></label>
+                    <input class="form-control" asp-for="Cost" type="number" min="0" step="0.01" />
+                    <span asp-validation-for="Cost" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" asp-for="SortOrder"></label>
+                    <input class="form-control" asp-for="SortOrder" type="number" />
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="ImageUpload"></label>
+                    <input class="form-control" asp-for="ImageUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                    <span class="form-hint">JPG/PNG/WEBP, up to 2 MB. Uploaded files are stored locally in <code>wwwroot/images/menu</code>.</span>
+                    <span asp-validation-for="ImageUpload" class="text-danger small"></span>
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <div class="mt-2 d-flex align-items-center gap-3">
+                            <img class="tt-menu-thumb" src="@Model.ImagePath" alt="" loading="lazy" />
+                            <label class="form-check mb-0">
+                                <input class="form-check-input" asp-for="RemoveImage" />
+                                <span class="form-check-label" asp-for="RemoveImage"></span>
+                            </label>
+                        </div>
+                    }
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="ImagePath"></label>
+                    <input class="form-control" asp-for="ImagePath" maxlength="400" placeholder="/images/dish-momo.jpg" />
+                    <span class="form-hint">Optional manual path for existing site images.</span>
+                    <span asp-validation-for="ImagePath" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 my-2">
+                <div class="col-12 col-md-3">
+                    <label class="form-check">
+                        <input class="form-check-input" asp-for="IsAvailable" />
+                        <span class="form-check-label" asp-for="IsAvailable"></span>
+                    </label>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-check">
+                        <input class="form-check-input" asp-for="IsActive" />
+                        <span class="form-check-label" asp-for="IsActive"></span>
+                    </label>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-check">
+                        <input class="form-check-input" asp-for="IsFeatured" />
+                        <span class="form-check-label" asp-for="IsFeatured"></span>
+                    </label>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-check">
+                        <input class="form-check-input" asp-for="IsVegetarian" />
+                        <span class="form-check-label" asp-for="IsVegetarian"></span>
+                    </label>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                <div>
+                    <h2 class="h3 mb-1">Customization options</h2>
+                    <p class="text-secondary mb-0">Optional. Use groups for choices like spice level, size, or add-ons. Leave a group name blank to remove it.</p>
+                </div>
+            </div>
+
+            @for (var g = 0; g < Model.ModifierGroups.Count; g++)
+            {
+                <div class="card card-body border mb-3">
+                    <input type="hidden" asp-for="ModifierGroups[g].Id" />
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" asp-for="ModifierGroups[g].Name">Group name</label>
+                            <input class="form-control" asp-for="ModifierGroups[g].Name" maxlength="120" placeholder="Spice level / Extras" />
+                            <span asp-validation-for="ModifierGroups[g].Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" asp-for="ModifierGroups[g].MinSelect"></label>
+                            <input class="form-control" asp-for="ModifierGroups[g].MinSelect" type="number" min="0" max="20" />
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" asp-for="ModifierGroups[g].MaxSelect"></label>
+                            <input class="form-control" asp-for="ModifierGroups[g].MaxSelect" type="number" min="0" max="20" />
+                            <span asp-validation-for="ModifierGroups[g].MaxSelect" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" asp-for="ModifierGroups[g].SortOrder">Sort</label>
+                            <input class="form-control" asp-for="ModifierGroups[g].SortOrder" type="number" />
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-check mt-md-4">
+                                <input class="form-check-input" asp-for="ModifierGroups[g].IsRequired" />
+                                <span class="form-check-label" asp-for="ModifierGroups[g].IsRequired"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm table-vcenter mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Option</th>
+                                    <th style="width: 160px;">Price delta (Rs.)</th>
+                                    <th style="width: 100px;">Sort</th>
+                                    <th style="width: 90px;">Default</th>
+                                    <th style="width: 90px;">Active</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var o = 0; o < Model.ModifierGroups[g].Options.Count; o++)
+                                {
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" asp-for="ModifierGroups[g].Options[o].Id" />
+                                            <input class="form-control form-control-sm" asp-for="ModifierGroups[g].Options[o].Name" maxlength="120" placeholder="Option name" />
+                                        </td>
+                                        <td>
+                                            <input class="form-control form-control-sm" asp-for="ModifierGroups[g].Options[o].PriceDelta" type="number" step="0.01" />
+                                        </td>
+                                        <td>
+                                            <input class="form-control form-control-sm" asp-for="ModifierGroups[g].Options[o].SortOrder" type="number" />
+                                        </td>
+                                        <td class="text-center">
+                                            <input class="form-check-input" asp-for="ModifierGroups[g].Options[o].IsDefault" />
+                                        </td>
+                                        <td class="text-center">
+                                            <input class="form-check-input" asp-for="ModifierGroups[g].Options[o].IsActive" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-secondary small mt-2">Blank option names are ignored on save.</div>
+                </div>
+            }
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="tt-btn tt-btn-primary" type="submit">
+                    <partial name="_Icon" model="@("device-floppy")" />
+                    Save item
+                </button>
+                <a class="tt-btn" asp-area="Admin" asp-controller="Menu" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

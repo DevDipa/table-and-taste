@@ -1,16 +1,14 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Overview";
-    var expectedGuests = Model.Reservations.Sum(r => r.PartySize);
+    string TableStatusBadge(DiningTableStatus status) => status switch
+    {
+        DiningTableStatus.Available => "bg-success-lt",
+        DiningTableStatus.Occupied => "bg-orange-lt",
+        DiningTableStatus.Reserved => "bg-blue-lt",
+        _ => "bg-secondary-lt"
+    };
 }
-
-<div class="tt-demo-banner">
-    <div>
-        <partial name="_Icon" model="@("sparkles")" />
-        <span><strong>Demo data.</strong> Sample service figures and guests for Table &amp; Taste, Birtamode. Items marked <em>Sample</em> are placeholders, not live data.</span>
-    </div>
-    <a asp-area="" asp-controller="Home" asp-action="Index">View public site</a>
-</div>
 
 <div class="tt-page-head">
     <div>
@@ -18,20 +16,32 @@
         <h1>Namaste, @Model.GreetingName.</h1>
         <p>@Model.ServiceNote</p>
         <p class="tt-head-support">
-            <partial name="_Icon" model="@("calendar-event")" />
-            <strong>@Model.Reservations.Count</strong> upcoming reservations ·
-            <strong>@expectedGuests</strong> guests expected today
+            <partial name="_Icon" model="@("map-pin")" />
+            @Model.BranchName · local time @Model.LocalTime
         </p>
     </div>
     <div class="tt-page-actions">
-        <a class="tt-btn" href="#">
-            <partial name="_Icon" model="@("receipt")" />
-            Export summary
-        </a>
-        <a class="tt-btn tt-btn-primary" href="#">
-            <partial name="_Icon" model="@("calendar-plus")" />
-            New reservation
-        </a>
+        @if (Model.CanViewOrders)
+        {
+            <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+                <partial name="_Icon" model="@("shopping-bag")" />
+                Orders
+            </a>
+        }
+        @if (Model.CanViewKitchen)
+        {
+            <a class="tt-btn" asp-area="Admin" asp-controller="Kitchen" asp-action="Index">
+                <partial name="_Icon" model="@("chef-hat")" />
+                Kitchen board
+            </a>
+        }
+        @if (Model.CanCreateOrder)
+        {
+            <a class="tt-btn tt-btn-primary" asp-area="Admin" asp-controller="Orders" asp-action="Create">
+                <partial name="_Icon" model="@("plus")" />
+                New order
+            </a>
+        }
     </div>
 </div>
 
@@ -39,46 +49,224 @@
     @foreach (var stat in Model.Stats)
     {
         <div class="col-12 col-sm-6 col-xl-3">
-            <partial name="_StatCard" model="stat" />
+            <div class="card tt-card h-100">
+                <div class="card-body d-flex align-items-start gap-3">
+                    <span class="tt-stat-icon bg-@(stat.Tone)-lt">
+                        <partial name="_Icon" model="@(stat.Icon)" />
+                    </span>
+                    <div>
+                        <div class="text-secondary small">@stat.Label</div>
+                        <div class="tt-stat-value">@stat.Value</div>
+                        <div class="text-secondary small">@stat.Note</div>
+                    </div>
+                </div>
+            </div>
         </div>
     }
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-12">
-        <partial name="_OrderPipeline" model="Model.Orders" />
+    <div class="col-12 col-xl-7">
+        <div class="card tt-card h-100">
+            <div class="card-header">
+                <h2 class="card-title">Open orders</h2>
+                <span class="card-subtitle">@Model.ActiveOrders.Count shown</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table tt-table table-vcenter">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Where</th>
+                            <th>Status</th>
+                            <th class="text-end">Items</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.ActiveOrders)
+                        {
+                            <tr>
+                                <td><strong>#@order.OrderNumber</strong></td>
+                                <td>@order.Where</td>
+                                <td><span class="badge @order.StatusTone">@order.StatusLabel</span></td>
+                                <td class="text-end">@order.ItemCount</td>
+                                <td class="text-end">Rs. @order.Total.ToString("N2")</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">Open</a>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.ActiveOrders.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-secondary py-4">
+                                    No open orders right now.
+                                    @if (Model.CanCreateOrder)
+                                    {
+                                        <a asp-area="Admin" asp-controller="Orders" asp-action="Create">Open the first order</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-</div>
 
-<div class="row g-3 mb-3">
-    <div class="col-12 col-xl-8">
-        <partial name="_RevenueChart" model="Model.Revenue" />
-    </div>
-    <div class="col-12 col-xl-4">
-        <partial name="_FloorStatus" model="Model.Floor" />
+    <div class="col-12 col-xl-5">
+        <div class="card tt-card h-100">
+            <div class="card-header">
+                <h2 class="card-title">Kitchen queue</h2>
+                <span class="card-subtitle">Next items</span>
+            </div>
+            <div class="card-body tt-kitchen-column">
+                @foreach (var item in Model.KitchenQueue)
+                {
+                    <div class="tt-kitchen-ticket">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>@item.Quantity × @item.ItemName</strong>
+                                <div class="text-secondary small">#@item.OrderNumber · @item.TableLabel</div>
+                            </div>
+                            <span class="badge @OrderWorkflow.ItemStatusTone(item.Status)">@OrderWorkflow.ItemStatusLabel(item.Status)</span>
+                        </div>
+                        @if (item.Modifiers.Count > 0)
+                        {
+                            <div class="text-secondary small mt-1">@string.Join(" · ", item.Modifiers)</div>
+                        }
+                        <div class="text-secondary small mt-1">@item.AgeLabel</div>
+                    </div>
+                }
+                @if (Model.KitchenQueue.Count == 0)
+                {
+                    <p class="text-secondary mb-0">Kitchen queue is clear.</p>
+                }
+            </div>
+        </div>
     </div>
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-12 col-xl-7">
-        <partial name="_ReservationTable" model="Model.Reservations" />
+        <div class="card tt-card h-100">
+            <div class="card-header">
+                <h2 class="card-title">Dining floor</h2>
+                <span class="card-subtitle">@Model.Floor.Available available · @Model.Floor.Occupied occupied · @Model.Floor.Reserved reserved</span>
+            </div>
+            <div class="card-body">
+                @if (Model.Floor.Tables.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No tables yet. Add them under Dining floor.</p>
+                }
+                else
+                {
+                    <div class="tt-floor-grid">
+                        @foreach (var table in Model.Floor.Tables)
+                        {
+                            <div class="tt-floor-tile">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <strong>@table.Label</strong>
+                                    <span class="badge @TableStatusBadge(table.Status)">@table.Status</span>
+                                </div>
+                                <div class="text-secondary small">@table.Zone · @table.Seats seats</div>
+                                @if (table.ActiveOrderNumber is not null)
+                                {
+                                    <div class="small mt-1">Order #@table.ActiveOrderNumber</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+            @if (Model.CanViewFloor)
+            {
+                <div class="card-footer">
+                    <a class="tt-btn w-100" asp-area="Admin" asp-controller="Tables" asp-action="Index">
+                        <partial name="_Icon" model="@("armchair")" />
+                        Manage dining floor
+                    </a>
+                </div>
+            }
+        </div>
     </div>
-    <div class="col-12 col-xl-5">
-        <partial name="_AttentionRequired" model="Model.Attention" />
-    </div>
-</div>
 
-<div class="row g-3 mb-3">
-    <div class="col-12 col-xl-7">
-        <partial name="_StaffActivity" model="Model.StaffActivity" />
-    </div>
     <div class="col-12 col-xl-5">
-        <partial name="_QuickActions" model="Model.QuickActions" />
+        <div class="card tt-card h-100">
+            <div class="card-header">
+                <h2 class="card-title">Service requests</h2>
+                <span class="card-subtitle">Open and acknowledged</span>
+            </div>
+            <div class="card-body">
+                @foreach (var request in Model.ServiceRequests)
+                {
+                    <div class="d-flex justify-content-between align-items-start py-2 border-bottom">
+                        <div>
+                            <strong>@request.TypeLabel</strong>
+                            <div class="text-secondary small">
+                                @(string.IsNullOrWhiteSpace(request.TableLabel) ? "No table" : $"Table {request.TableLabel}")
+                                @if (request.OrderNumber is not null)
+                                {
+                                    <span>· #@request.OrderNumber</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge @request.StatusTone">@request.StatusLabel</span>
+                            <div class="text-secondary small">@request.AgeLabel</div>
+                        </div>
+                    </div>
+                }
+                @if (Model.ServiceRequests.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No open service requests.</p>
+                }
+            </div>
+            @if (Model.CanViewServiceRequests)
+            {
+                <div class="card-footer">
+                    <a class="tt-btn w-100" asp-area="Admin" asp-controller="ServiceRequests" asp-action="Index">
+                        <partial name="_Icon" model="@("bell")" />
+                        Open service board
+                    </a>
+                </div>
+            }
+        </div>
     </div>
 </div>
 
 <div class="row g-3">
-    <div class="col-12 col-xl-6">
-        <partial name="_PopularDishes" model="Model.PopularDishes" />
+    <div class="col-12">
+        <div class="card tt-card">
+            <div class="card-header">
+                <h2 class="card-title">Recent activity</h2>
+                <span class="card-subtitle">Newest first</span>
+            </div>
+            <div class="card-body">
+                @if (Model.Activity.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No activity recorded yet.</p>
+                }
+                else
+                {
+                    <ul class="tt-activity-list mb-0">
+                        @foreach (var entry in Model.Activity)
+                        {
+                            <li>
+                                <span class="tt-activity-icon bg-@(entry.Tone)-lt">
+                                    <partial name="_Icon" model="@(entry.Icon)" />
+                                </span>
+                                <span class="tt-activity-copy">
+                                    <strong>@entry.Title</strong>
+                                    <span>@entry.Meta</span>
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
     </div>
 </div>

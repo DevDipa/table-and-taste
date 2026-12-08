@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TableAndTaste.Web.Authorization;
 using TableAndTaste.Web.Data;
+using TableAndTaste.Web.Filters;
 using TableAndTaste.Web.Models.Identity;
 using TableAndTaste.Web.Services;
 
@@ -104,15 +105,35 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(5),
                 QueueLimit = 0
             }));
+
+    options.AddPolicy("customer", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: $"customer:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
 
 builder.Services.AddScoped<IEmailSender, FileEmailSender>();
 builder.Services.AddScoped<AuditLogService>();
+builder.Services.AddScoped<BranchScopeService>();
+builder.Services.AddScoped<CurrentRestaurant>();
+builder.Services.AddScoped<StaffWorkspace>();
+builder.Services.AddScoped<MasterDataImporter>();
+builder.Services.AddScoped<TableQrService>();
+builder.Services.AddDataProtection();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 builder.Services.AddAuthorization();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<SensitiveActionAuditFilter>();
+    options.Filters.Add<MustChangePasswordFilter>();
+});
 
 var app = builder.Build();
 
@@ -129,13 +150,25 @@ catch (Exception exception)
     }
 }
 
+if (args.Contains("--import-master-data", StringComparer.OrdinalIgnoreCase))
+{
+    using var importScope = app.Services.CreateScope();
+    var importer = importScope.ServiceProvider.GetRequiredService<MasterDataImporter>();
+    var result = await importer.ImportAsync();
+    app.Logger.LogInformation("Master data import completed: {Summary}", result);
+    return;
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseRouting();
 
 app.UseRateLimiter();

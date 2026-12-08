@@ -1188,3 +1188,27 @@ body.public-theme {
         padding: 9.5rem 0 3.5rem;
     }
 }
+
+/* Featured dishes are database-driven; handle items without photography gracefully. */
+.dish-media.dish-media-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: repeating-linear-gradient(135deg, var(--tt-cream), var(--tt-cream) 18px, #efe4d2 18px, #efe4d2 36px);
+}
+
+.dish-media-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: rgba(33, 72, 58, 0.12);
+    color: var(--tt-green, #21483a);
+}
+
+.dish-media-mark .icon {
+    width: 1.9rem;
+    height: 1.9rem;
+}

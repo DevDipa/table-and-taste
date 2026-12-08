@@ -15,7 +15,7 @@ public static class Roles
 
     public static IReadOnlyList<RoleDefinition> All { get; } =
     [
-        new(PlatformSuperAdmin, "Technical platform administration, separate from restaurant ownership."),
+        new(PlatformSuperAdmin, "Full application authority across all restaurant organizations. Every sensitive action is audited."),
         new(RestaurantOwnerAdmin, "Owns and manages the restaurant organization, branches, and staff."),
         new(RegionalManager, "Manages multiple explicitly assigned branches."),
         new(BranchManager, "Manages assigned branch operations and staff."),

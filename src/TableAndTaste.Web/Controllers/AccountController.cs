@@ -16,17 +16,20 @@ public class AccountController : Controller
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IEmailSender _emailSender;
+    private readonly AuditLogService _auditLog;
     private readonly ILogger<AccountController> _logger;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         IEmailSender emailSender,
+        AuditLogService auditLog,
         ILogger<AccountController> logger)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _emailSender = emailSender;
+        _auditLog = auditLog;
         _logger = logger;
     }
 
@@ -59,6 +62,7 @@ public class AccountController : Controller
         if (user is null)
         {
             _logger.LogWarning("Sign-in failed because the email was not found.");
+            await LogAuthAsync("auth.signin.failed", null, "UnknownEmail", new { email });
             ModelState.AddModelError(string.Empty, GenericLoginError);
             return View(model);
         }
@@ -66,6 +70,7 @@ public class AccountController : Controller
         if (!user.IsActive)
         {
             _logger.LogWarning("Sign-in blocked for inactive account {UserId}.", user.Id);
+            await LogAuthAsync("auth.signin.blocked", user, "InactiveAccount", new { email });
             ModelState.AddModelError(string.Empty, GenericLoginError);
             return View(model);
         }
@@ -78,19 +83,24 @@ public class AccountController : Controller
 
         if (!result.Succeeded)
         {
+            string reason;
             if (result.IsLockedOut)
             {
+                reason = "LockedOut";
                 _logger.LogWarning("Sign-in blocked because account {UserId} is locked out.", user.Id);
             }
             else if (result.IsNotAllowed)
             {
+                reason = "NotAllowed";
                 _logger.LogWarning("Sign-in blocked because account {UserId} is not confirmed or not allowed.", user.Id);
             }
             else
             {
+                reason = "InvalidPassword";
                 _logger.LogWarning("Sign-in failed because the password was invalid for account {UserId}.", user.Id);
             }
 
+            await LogAuthAsync("auth.signin.failed", user, reason, new { email });
             ModelState.AddModelError(string.Empty, GenericLoginError);
             return View(model);
         }
@@ -98,6 +108,7 @@ public class AccountController : Controller
         user.LastLoginAtUtc = DateTime.UtcNow;
         await _userManager.UpdateAsync(user);
 
+        await LogAuthAsync("auth.signin.succeeded", user, "Success", new { email });
         _logger.LogInformation("Account {UserId} signed in.", user.Id);
         return RedirectToLocal(model.ReturnUrl);
     }
@@ -107,16 +118,38 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
+        var user = await _userManager.GetUserAsync(User);
         await _signInManager.SignOutAsync();
+
+        if (user is not null)
+        {
+            await LogAuthAsync("auth.signout", user, "Success", new { });
+        }
+
         _logger.LogInformation("Account signed out.");
         return RedirectToAction(nameof(Login));
     }
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult AccessDenied()
+    public async Task<IActionResult> AccessDenied()
     {
         Response.StatusCode = StatusCodes.Status403Forbidden;
+
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            await _auditLog.LogAsync(
+                HttpContext,
+                "auth.access.denied",
+                "MvcRequest",
+                null,
+                detailsJson: AuditDetails.Serialize(new
+                {
+                    path = Request.Path.Value,
+                    method = Request.Method
+                }));
+        }
+
         return View();
     }
 
@@ -158,6 +191,8 @@ public class AccountController : Controller
                     BuildResetEmail(resetLink),
                     cancellationToken);
             }
+
+            await LogAuthAsync("auth.password.reset.requested", user, "Success", new { });
         }
 
         return RedirectToAction(nameof(ForgotPasswordConfirmation));
@@ -213,6 +248,7 @@ public class AccountController : Controller
             return View(model);
         }
 
+        await LogAuthAsync("auth.password.reset.completed", user, "Success", new { });
         _logger.LogInformation("Password reset completed for account {UserId}.", user.Id);
         return RedirectToAction(nameof(ResetPasswordConfirmation));
     }
@@ -222,6 +258,84 @@ public class AccountController : Controller
     public IActionResult ResetPasswordConfirmation()
     {
         return View();
+    }
+
+    [HttpGet]
+    [Authorize]
+    public IActionResult ChangePassword(string? returnUrl = null)
+    {
+        return View(new ChangePasswordViewModel { ReturnUrl = returnUrl });
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(
+        ChangePasswordViewModel model,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        var result = await _userManager.ChangePasswordAsync(
+            user,
+            model.CurrentPassword,
+            model.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
+
+        user.MustChangePassword = false;
+        await _userManager.UpdateAsync(user);
+
+        await _signInManager.RefreshSignInAsync(user);
+        await LogAuthAsync("auth.password.changed", user, "Success", new { });
+        _logger.LogInformation("Password changed for account {UserId}.", user.Id);
+
+        TempData["StaffSuccess"] = "Your password has been updated.";
+
+        if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+        {
+            return Redirect(model.ReturnUrl);
+        }
+
+        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+    }
+
+    private async Task LogAuthAsync(
+        string action,
+        ApplicationUser? user,
+        string reason,
+        object details)
+    {
+        var outcome = action.EndsWith(".failed", StringComparison.Ordinal) ||
+                      action.EndsWith(".blocked", StringComparison.Ordinal)
+            ? "Failure"
+            : "Success";
+
+        await _auditLog.LogAsync(
+            HttpContext,
+            action,
+            nameof(ApplicationUser),
+            user?.Id.ToString(),
+            outcome: outcome,
+            organizationId: user?.OrganizationId,
+            detailsJson: AuditDetails.Serialize(new { reason, details }));
     }
 
     private IActionResult RedirectToLocal(string? returnUrl)

@@ -13,6 +13,12 @@ public sealed class PermissionAuthorizationHandler : AuthorizationHandler<Permis
             return Task.CompletedTask;
         }
 
+        if (context.User.IsInRole(Roles.PlatformSuperAdmin))
+        {
+            context.Succeed(requirement);
+            return Task.CompletedTask;
+        }
+
         if (context.User.HasClaim(AppClaimTypes.Permission, requirement.Permission))
         {
             context.Succeed(requirement);

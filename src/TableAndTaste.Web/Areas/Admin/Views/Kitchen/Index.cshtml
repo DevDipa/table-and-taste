@@ -1,0 +1,167 @@
+@model KitchenBoardViewModel
+@{
+    ViewData["Title"] = "Kitchen board";
+}
+
+@if (TempData["KitchenError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Kitchen</span>
+        <h1>Kitchen board</h1>
+        <p>Move dishes from new to preparing to ready. Waiters serve from the order screen.</p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("chef-hat")" />
+            <strong>@Model.TotalActive</strong> active item(s) · @Model.BranchName · updated @Model.GeneratedLocal
+        </p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+            <partial name="_Icon" model="@("shopping-bag")" />
+            Orders
+        </a>
+        <a class="tt-btn" asp-area="Admin" asp-controller="Kitchen" asp-action="Index">
+            <partial name="_Icon" model="@("refresh")" />
+            Refresh
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-4">
+        <div class="card tt-card h-100">
+            <div class="card-header">
+                <h2 class="card-title">New</h2>
+                <span class="badge bg-blue-lt">@Model.NewItems.Count</span>
+            </div>
+            <div class="card-body tt-kitchen-column">
+                @foreach (var item in Model.NewItems)
+                {
+                    <div class="tt-kitchen-ticket">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>@item.Quantity × @item.ItemName</strong>
+                                <div class="text-secondary small">#@item.OrderNumber · @item.TableLabel</div>
+                            </div>
+                            <span class="text-secondary small">@item.AgeLabel</span>
+                        </div>
+                        @if (item.Modifiers.Count > 0)
+                        {
+                            <div class="text-secondary small mt-1">@string.Join(" · ", item.Modifiers)</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Notes))
+                        {
+                            <div class="small mt-1"><partial name="_Icon" model="@("notes")" /> @item.Notes</div>
+                        }
+                        @if (Model.CanUpdate)
+                        {
+                            <form asp-area="Admin" asp-controller="Kitchen" asp-action="Start" asp-route-id="@item.Id" method="post" class="mt-2">
+                                <button class="tt-btn tt-btn-primary w-100" type="submit">
+                                    <partial name="_Icon" model="@("flame")" />
+                                    Start preparing
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+                @if (Model.NewItems.Count == 0)
+                {
+                    <p class="text-secondary mb-0">Nothing new. Sent orders appear here.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card tt-card h-100">
+            <div class="card-header">
+                <h2 class="card-title">Preparing</h2>
+                <span class="badge bg-orange-lt">@Model.PreparingItems.Count</span>
+            </div>
+            <div class="card-body tt-kitchen-column">
+                @foreach (var item in Model.PreparingItems)
+                {
+                    <div class="tt-kitchen-ticket">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>@item.Quantity × @item.ItemName</strong>
+                                <div class="text-secondary small">#@item.OrderNumber · @item.TableLabel</div>
+                            </div>
+                            <span class="text-secondary small">@item.AgeLabel</span>
+                        </div>
+                        @if (item.Modifiers.Count > 0)
+                        {
+                            <div class="text-secondary small mt-1">@string.Join(" · ", item.Modifiers)</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Notes))
+                        {
+                            <div class="small mt-1"><partial name="_Icon" model="@("notes")" /> @item.Notes</div>
+                        }
+                        @if (Model.CanUpdate)
+                        {
+                            <form asp-area="Admin" asp-controller="Kitchen" asp-action="Ready" asp-route-id="@item.Id" method="post" class="mt-2">
+                                <button class="tt-btn tt-btn-primary w-100" type="submit">
+                                    <partial name="_Icon" model="@("circle-check")" />
+                                    Mark ready
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+                @if (Model.PreparingItems.Count == 0)
+                {
+                    <p class="text-secondary mb-0">Nothing on the stove.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card tt-card h-100">
+            <div class="card-header">
+                <h2 class="card-title">Ready to serve</h2>
+                <span class="badge bg-yellow-lt">@Model.ReadyItems.Count</span>
+            </div>
+            <div class="card-body tt-kitchen-column">
+                @foreach (var item in Model.ReadyItems)
+                {
+                    <div class="tt-kitchen-ticket">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>@item.Quantity × @item.ItemName</strong>
+                                <div class="text-secondary small">#@item.OrderNumber · @item.TableLabel</div>
+                            </div>
+                            <span class="text-secondary small">@item.AgeLabel</span>
+                        </div>
+                        @if (item.Modifiers.Count > 0)
+                        {
+                            <div class="text-secondary small mt-1">@string.Join(" · ", item.Modifiers)</div>
+                        }
+                        <div class="d-flex gap-2 mt-2">
+                            <a class="tt-btn w-100" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@item.OrderId">
+                                <partial name="_Icon" model="@("clipboard-list")" />
+                                Open order
+                            </a>
+                            @if (Model.CanUpdate)
+                            {
+                                <form asp-area="Admin" asp-controller="Kitchen" asp-action="Recall" asp-route-id="@item.Id" method="post">
+                                    <button class="tt-btn" type="submit">
+                                        <partial name="_Icon" model="@("refresh")" />
+                                        Recall
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (Model.ReadyItems.Count == 0)
+                {
+                    <p class="text-secondary mb-0">Nothing waiting for service.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

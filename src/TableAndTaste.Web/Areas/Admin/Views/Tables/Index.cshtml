@@ -1,0 +1,152 @@
+@model TableIndexViewModel
+@{
+    ViewData["Title"] = "Dining floor";
+    string StatusBadge(DiningTableStatus status) => status switch
+    {
+        DiningTableStatus.Available => "bg-success-lt",
+        DiningTableStatus.Occupied => "bg-orange-lt",
+        DiningTableStatus.Reserved => "bg-blue-lt",
+        _ => "bg-secondary-lt"
+    };
+}
+
+@if (TempData["TableSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+@if (TempData["TableError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Floor</span>
+        <h1>Dining tables &amp; QR codes</h1>
+        <p>Label every table, set its seats, and generate the QR card guests scan to order.</p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("armchair")" />
+            <strong>@Model.Tables.Count</strong> tables ·
+            <strong>@Model.TotalSeats</strong> seats ·
+            <strong>@Model.QrReadyCount</strong> QR ready
+        </p>
+    </div>
+    @if (Model.CanManage)
+    {
+        <div class="tt-page-actions">
+            <form asp-area="Admin" asp-controller="Tables" asp-action="GenerateMissingQr" method="post">
+                <button class="tt-btn" type="submit">
+                    <partial name="_Icon" model="@("qrcode")" />
+                    Generate missing QR
+                </button>
+            </form>
+        </div>
+    }
+</div>
+
+<div class="card tt-card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">@Model.BranchName</h2>
+        <span class="card-subtitle">@Model.Tables.Count table(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Table</th>
+                    <th>Zone</th>
+                    <th class="text-end">Seats</th>
+                    <th>Status</th>
+                    <th>QR</th>
+                    @if (Model.CanManage)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var table in Model.Tables)
+                {
+                    <tr>
+                        <td><strong>@table.Label</strong></td>
+                        <td>@table.Zone</td>
+                        <td class="text-end">@table.Seats</td>
+                        <td><span class="badge @StatusBadge(table.Status)">@table.Status</span></td>
+                        <td>
+                            @if (table.HasQr)
+                            {
+                                <span class="badge bg-success-lt">Ready</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-lt">Not generated</span>
+                            }
+                        </td>
+                        @if (Model.CanManage)
+                        {
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                    @if (table.HasQr)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Tables" asp-action="Qr" asp-route-id="@table.Id">View QR</a>
+                                    }
+                                    <form asp-area="Admin" asp-controller="Tables" asp-action="GenerateQr" asp-route-id="@table.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(table.HasQr ? "Regenerate QR" : "Generate QR")</button>
+                                    </form>
+                                    <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Tables" asp-action="Edit" asp-route-id="@table.Id">Edit</a>
+                                    <form asp-area="Admin" asp-controller="Tables" asp-action="SetStatus" asp-route-id="@table.Id" method="post" class="d-inline">
+                                        <select class="form-select form-select-sm d-inline-block w-auto" name="status" onchange="this.form.submit()" aria-label="Change table status">
+                                            @foreach (var status in Enum.GetValues<DiningTableStatus>())
+                                            {
+                                                <option value="@status" selected="@(status == table.Status)">@status</option>
+                                            }
+                                        </select>
+                                    </form>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (Model.Tables.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(Model.CanManage ? 6 : 5)" class="text-center text-secondary py-4">No tables yet. Add the first table below.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.CanManage)
+{
+    <div class="card tt-card">
+        <div class="card-header">
+            <h2 class="card-title">Add a table</h2>
+            <span class="card-subtitle">Use short labels such as T-01 or C-01.</span>
+        </div>
+        <div class="card-body">
+            <form asp-area="Admin" asp-controller="Tables" asp-action="Create" method="post" class="row g-3 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="table-label">Label</label>
+                    <input class="form-control" id="table-label" name="Label" maxlength="40" required placeholder="T-07" />
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="table-zone">Zone</label>
+                    <input class="form-control" id="table-zone" name="Zone" maxlength="80" required placeholder="Ground Floor" />
+                </div>
+                <div class="col-12 col-md-2">
+                    <label class="form-label" for="table-seats">Seats</label>
+                    <input class="form-control" id="table-seats" name="Seats" type="number" min="1" max="50" value="4" required />
+                </div>
+                <div class="col-12 col-md-3">
+                    <button class="tt-btn tt-btn-primary w-100" type="submit">
+                        <partial name="_Icon" model="@("plus")" />
+                        Add table
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

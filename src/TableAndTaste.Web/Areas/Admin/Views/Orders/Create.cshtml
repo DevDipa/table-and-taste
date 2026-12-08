@@ -1,0 +1,153 @@
+@model OrderCreateViewModel
+@{
+    ViewData["Title"] = "New order";
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Orders</span>
+        <h1>Open a new order</h1>
+        <p>Choose dine-in or takeaway, then add dishes from the menu.</p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+            <partial name="_Icon" model="@("chevron-left")" />
+            Back to orders
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="card tt-card">
+            <div class="card-header">
+                <h2 class="card-title">Order details</h2>
+                <span class="card-subtitle">Guest name and phone are optional but help the floor.</span>
+            </div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Orders" asp-action="Create" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <span class="form-label d-block">Order type</span>
+                        <div class="btn-group w-100" role="group" aria-label="Order type">
+                            <input type="radio" class="btn-check" asp-for="Type" id="type-dinein" value="@OrderType.DineIn" />
+                            <label class="btn btn-outline-secondary" for="type-dinein">
+                                <partial name="_Icon" model="@("armchair")" />
+                                Dine-in
+                            </label>
+                            <input type="radio" class="btn-check" asp-for="Type" id="type-takeaway" value="@OrderType.Takeaway" />
+                            <label class="btn btn-outline-secondary" for="type-takeaway">
+                                <partial name="_Icon" model="@("shopping-bag")" />
+                                Takeaway
+                            </label>
+                        </div>
+                        <span asp-validation-for="Type" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3" id="table-field">
+                        <label class="form-label" asp-for="DiningTableId">Table</label>
+                        <select class="form-select" asp-for="DiningTableId" id="table-select">
+                            <option value="">Choose a table</option>
+                            @foreach (var table in Model.Tables)
+                            {
+                                <option value="@table.Id" disabled="@(table.HasActiveOrder)">
+                                    @table.Label · @table.Zone · @table.Seats seats@(table.HasActiveOrder ? " · open order" : table.Status == DiningTableStatus.Reserved ? " · reserved" : "")
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="DiningTableId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" asp-for="GuestName"></label>
+                            <input class="form-control" asp-for="GuestName" maxlength="200" placeholder="Guest name" />
+                            <span asp-validation-for="GuestName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" asp-for="GuestPhone"></label>
+                            <input class="form-control" asp-for="GuestPhone" maxlength="40" placeholder="98XXXXXXXX" />
+                            <span asp-validation-for="GuestPhone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Notes"></label>
+                            <textarea class="form-control" asp-for="Notes" rows="2" maxlength="1000" placeholder="Allergies, celebrations, or seating requests"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="tt-btn tt-btn-primary" type="submit">
+                            <partial name="_Icon" model="@("plus")" />
+                            Open order
+                        </button>
+                        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Index">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card tt-card">
+            <div class="card-header">
+                <h2 class="card-title">Today's floor</h2>
+                <span class="card-subtitle">@Model.Tables.Count table(s) available to open</span>
+            </div>
+            <div class="card-body">
+                @if (Model.Tables.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No tables yet. Add tables under Dining floor first.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var table in Model.Tables)
+                        {
+                            <li class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                                <div>
+                                    <strong>@table.Label</strong>
+                                    <div class="text-secondary small">@table.Zone · @table.Seats seats</div>
+                                </div>
+                                @if (table.HasActiveOrder)
+                                {
+                                    <span class="badge bg-orange-lt">Open order</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success-lt">@table.Status</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const dineIn = document.getElementById('type-dinein');
+            const takeaway = document.getElementById('type-takeaway');
+            const tableField = document.getElementById('table-field');
+            const tableSelect = document.getElementById('table-select');
+
+            function sync() {
+                const isTakeaway = takeaway && takeaway.checked;
+                if (tableField) {
+                    tableField.classList.toggle('d-none', isTakeaway);
+                }
+                if (isTakeaway && tableSelect) {
+                    tableSelect.value = '';
+                }
+            }
+
+            if (dineIn) { dineIn.addEventListener('change', sync); }
+            if (takeaway) { takeaway.addEventListener('change', sync); }
+            sync();
+        })();
+    </script>
+}

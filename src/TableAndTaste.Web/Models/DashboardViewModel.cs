@@ -1,110 +1,66 @@
+using TableAndTaste.Web.Models.Admin;
+using TableAndTaste.Web.Models.Domain;
+
 namespace TableAndTaste.Web.Models;
 
-public sealed record DashboardViewModel(
-    string GreetingName,
-    string ServiceDate,
-    string ServiceNote,
-    IReadOnlyList<StatCard> Stats,
-    RevenueOverview Revenue,
-    IReadOnlyList<ReservationRow> Reservations,
-    IReadOnlyList<PopularDish> PopularDishes,
-    FloorOverview Floor,
-    OrderPipeline Orders,
-    IReadOnlyList<AttentionItem> Attention,
-    StaffActivityOverview StaffActivity,
-    IReadOnlyList<QuickAction> QuickActions);
+public sealed class DashboardViewModel
+{
+    public string GreetingName { get; set; } = string.Empty;
+    public string ServiceDate { get; set; } = string.Empty;
+    public string ServiceNote { get; set; } = string.Empty;
+    public string BranchName { get; set; } = string.Empty;
+    public string LocalTime { get; set; } = string.Empty;
+    public bool CanCreateOrder { get; set; }
+    public bool CanViewOrders { get; set; }
+    public bool CanViewKitchen { get; set; }
+    public bool CanViewFloor { get; set; }
+    public bool CanViewServiceRequests { get; set; }
+    public IReadOnlyList<DashboardStatViewModel> Stats { get; set; } = [];
+    public IReadOnlyList<DashboardOrderRowViewModel> ActiveOrders { get; set; } = [];
+    public IReadOnlyList<KitchenItemViewModel> KitchenQueue { get; set; } = [];
+    public DashboardFloorViewModel Floor { get; set; } = new();
+    public IReadOnlyList<ServiceRequestRowViewModel> ServiceRequests { get; set; } = [];
+    public IReadOnlyList<DashboardActivityViewModel> Activity { get; set; } = [];
+}
 
-public sealed record StatCard(
+public sealed record DashboardStatViewModel(
     string Label,
     string Value,
     string Note,
     string Icon,
-    string Trend = "",
-    bool IsDown = false);
-
-public sealed record RevenueOverview(
-    IReadOnlyList<RevenueBar> Bars,
-    string Change,
-    string WeekToDate,
-    string Target);
-
-public sealed record RevenueBar(
-    string Day,
-    string Revenue,
-    int CurrentPercent,
-    int PreviousPercent);
-
-public sealed record ReservationRow(
-    string Guest,
-    string Initials,
-    int PartySize,
-    string Time,
-    string Table,
-    string Note,
-    string Status,
-    string StatusClass);
-
-public sealed record PopularDish(
-    string Name,
-    string Category,
-    int Orders,
-    string Revenue,
-    string Image);
-
-public sealed record FloorOverview(
-    int Available,
-    int Occupied,
-    int Reserved,
-    int PaymentPending,
-    IReadOnlyList<FloorZone> Zones)
-{
-    public int Total => Available + Occupied + Reserved + PaymentPending;
-}
-
-public sealed record FloorZone(
-    string Name,
-    int Occupied,
-    int Total,
     string Tone);
 
-public sealed record OrderPipeline(
-    IReadOnlyList<OrderStage> Stages,
-    int Delayed,
-    int NeedsAttention);
+public sealed record DashboardOrderRowViewModel(
+    Guid Id,
+    int OrderNumber,
+    string StatusLabel,
+    string StatusTone,
+    string Where,
+    int ItemCount,
+    decimal Total,
+    string CreatedRelative);
 
-public sealed record OrderStage(
+public sealed class DashboardFloorViewModel
+{
+    public int Total { get; set; }
+    public int Seats { get; set; }
+    public int Available { get; set; }
+    public int Occupied { get; set; }
+    public int Reserved { get; set; }
+    public int Inactive { get; set; }
+    public IReadOnlyList<DashboardTableViewModel> Tables { get; set; } = [];
+}
+
+public sealed record DashboardTableViewModel(
+    Guid Id,
     string Label,
-    int Count,
-    string Tone,
-    string Icon);
+    string Zone,
+    int Seats,
+    DiningTableStatus Status,
+    int? ActiveOrderNumber);
 
-public sealed record AttentionItem(
-    string Severity,
-    string SeverityClass,
-    string Icon,
+public sealed record DashboardActivityViewModel(
     string Title,
-    string Detail,
     string Meta,
-    string Url);
-
-public sealed record StaffActivityOverview(
-    IReadOnlyList<StaffMember> Staff,
-    IReadOnlyList<ActivityItem> Activity);
-
-public sealed record StaffMember(
-    string Name,
-    string Initials,
-    string Role,
-    string Shift,
-    string Status,
-    string StatusClass);
-
-public sealed record ActivityItem(
     string Icon,
-    string Text,
-    string Time);
-
-public sealed record QuickAction(
-    string Label,
-    string Icon,
-    string Url);
+    string Tone);

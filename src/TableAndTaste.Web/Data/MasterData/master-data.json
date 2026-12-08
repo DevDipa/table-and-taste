@@ -1,0 +1,494 @@
+{
+  "branchCode": "BTT-01",
+  "categories": [
+    {
+      "name": "Momo & Starters",
+      "description": "Hand-folded momo, sekuwa, and shareable plates from the tandoor.",
+      "sortOrder": 1,
+      "items": [
+        {
+          "sku": "MOM-CHK",
+          "name": "Steamed Chicken Momo",
+          "description": "Ten hand-folded dumplings with minced chicken, ginger, and coriander, served with tomato achar.",
+          "price": 200,
+          "cost": 85,
+          "imagePath": "/images/dish-momo.jpg",
+          "isFeatured": true,
+          "sortOrder": 1,
+          "modifierGroups": [
+            {
+              "name": "Spice level",
+              "minSelect": 1,
+              "maxSelect": 1,
+              "isRequired": true,
+              "sortOrder": 1,
+              "options": [
+                { "name": "Mild", "priceDelta": 0, "isDefault": true, "sortOrder": 1 },
+                { "name": "Medium", "priceDelta": 0, "sortOrder": 2 },
+                { "name": "Hot", "priceDelta": 0, "sortOrder": 3 }
+              ]
+            },
+            {
+              "name": "Extras",
+              "minSelect": 0,
+              "maxSelect": 1,
+              "sortOrder": 2,
+              "options": [
+                { "name": "Extra tomato achar", "priceDelta": 40, "sortOrder": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "sku": "MOM-BUF",
+          "name": "Steamed Buff Momo",
+          "description": "Ten buff dumplings seasoned with timur and garlic, served with a bright tomato achar.",
+          "price": 190,
+          "cost": 80,
+          "sortOrder": 2,
+          "modifierGroups": [
+            {
+              "name": "Spice level",
+              "minSelect": 1,
+              "maxSelect": 1,
+              "isRequired": true,
+              "sortOrder": 1,
+              "options": [
+                { "name": "Mild", "priceDelta": 0, "isDefault": true, "sortOrder": 1 },
+                { "name": "Medium", "priceDelta": 0, "sortOrder": 2 },
+                { "name": "Hot", "priceDelta": 0, "sortOrder": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "sku": "MOM-VEG",
+          "name": "Steamed Vegetable Momo",
+          "description": "Cabbage, carrot, and spring onion dumplings with sesame–tomato achar.",
+          "price": 170,
+          "cost": 65,
+          "isVegetarian": true,
+          "sortOrder": 3
+        },
+        {
+          "sku": "MOM-FRY",
+          "name": "Chicken Fried Momo",
+          "description": "Ten golden-fried chicken momo with a crisp shell and smoky achar.",
+          "price": 230,
+          "cost": 95,
+          "sortOrder": 4
+        },
+        {
+          "sku": "SEK-CHK",
+          "name": "Chicken Sekuwa",
+          "description": "Charcoal-grilled chicken marinated in timur, ginger, and mustard oil.",
+          "price": 320,
+          "cost": 150,
+          "sortOrder": 5
+        },
+        {
+          "sku": "CHL-CHK",
+          "name": "Chilli Chicken",
+          "description": "Crisp chicken tossed with capsicum, onion, and a sweet-hot chilli glaze.",
+          "price": 340,
+          "cost": 160,
+          "sortOrder": 6
+        },
+        {
+          "sku": "SAD-BHT",
+          "name": "Bhatmas Sadeko",
+          "description": "Roasted soybeans tossed with mustard oil, timur, chilli, and fresh coriander.",
+          "price": 150,
+          "cost": 50,
+          "isVegetarian": true,
+          "sortOrder": 7
+        },
+        {
+          "sku": "SAD-MUS",
+          "name": "Mushroom Sadeko",
+          "description": "Local mushrooms with lemon, chilli, and toasted sesame.",
+          "price": 180,
+          "cost": 70,
+          "isVegetarian": true,
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "name": "Nepali Thali",
+      "description": "Complete khana sets with dal, bhat, seasonal saag, and achar.",
+      "sortOrder": 2,
+      "items": [
+        {
+          "sku": "THA-CHK",
+          "name": "Table & Taste Chicken Thali",
+          "description": "Dal, basmati bhat, seasonal saag, aloo tareko, gundruk achar, and chicken curry.",
+          "price": 480,
+          "cost": 210,
+          "imagePath": "/images/dish-thakali.jpg",
+          "isFeatured": true,
+          "sortOrder": 1,
+          "modifierGroups": [
+            {
+              "name": "Curry choice",
+              "minSelect": 1,
+              "maxSelect": 1,
+              "isRequired": true,
+              "sortOrder": 1,
+              "options": [
+                { "name": "Chicken", "priceDelta": 0, "isDefault": true, "sortOrder": 1 },
+                { "name": "Mutton", "priceDelta": 120, "sortOrder": 2 },
+                { "name": "Buff", "priceDelta": 0, "sortOrder": 3 }
+              ]
+            },
+            {
+              "name": "Extras",
+              "minSelect": 0,
+              "maxSelect": 2,
+              "sortOrder": 2,
+              "options": [
+                { "name": "Extra rice", "priceDelta": 70, "sortOrder": 1 },
+                { "name": "Extra chicken curry", "priceDelta": 160, "sortOrder": 2 },
+                { "name": "Extra saag", "priceDelta": 50, "sortOrder": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "sku": "THA-MUT",
+          "name": "Mutton Thali",
+          "description": "Slow-cooked mutton curry with dal, bhat, saag, aloo tareko, and achar.",
+          "price": 560,
+          "cost": 260,
+          "sortOrder": 2
+        },
+        {
+          "sku": "THA-VEG",
+          "name": "Veg Thali",
+          "description": "Dal, bhat, seasonal vegetables, saag, aloo tareko, and house achar.",
+          "price": 360,
+          "cost": 140,
+          "isVegetarian": true,
+          "sortOrder": 3
+        },
+        {
+          "sku": "DHN-SET",
+          "name": "Dhindo & Gundruk Set",
+          "description": "Buckwheat dhindo with gundruk soup, saag, and achar — a Jhapa winter favourite.",
+          "price": 330,
+          "cost": 120,
+          "isVegetarian": true,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "Biryani & Rice",
+      "description": "Aromatic rice dishes cooked in small batches.",
+      "sortOrder": 3,
+      "items": [
+        {
+          "sku": "BIR-CHK",
+          "name": "Chicken Biryani",
+          "description": "Basmati rice layered with marinated chicken, fried onion, and whole spices.",
+          "price": 420,
+          "cost": 190,
+          "sortOrder": 1
+        },
+        {
+          "sku": "BIR-MUT",
+          "name": "Mutton Biryani",
+          "description": "Fragrant basmati with slow-cooked mutton, kewra, and saffron.",
+          "price": 520,
+          "cost": 250,
+          "sortOrder": 2
+        },
+        {
+          "sku": "BIR-VEG",
+          "name": "Vegetable Biryani",
+          "description": "Basmati with seasonal vegetables, cashew, and fried onion.",
+          "price": 350,
+          "cost": 140,
+          "isVegetarian": true,
+          "sortOrder": 3
+        },
+        {
+          "sku": "FRI-CHK",
+          "name": "Chicken Fried Rice",
+          "description": "Wok-tossed rice with chicken, egg, spring onion, and house soy.",
+          "price": 300,
+          "cost": 120,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "Noodles & Chowmein",
+      "description": "Wok-fresh noodles with vegetables from the Birtamode market.",
+      "sortOrder": 4,
+      "items": [
+        {
+          "sku": "CHW-CHK",
+          "name": "Chicken Chowmein",
+          "description": "Noodles tossed with chicken, cabbage, carrot, spring onion, and chilli sauce.",
+          "price": 280,
+          "cost": 115,
+          "imagePath": "/images/dish-chowmein.jpg",
+          "isFeatured": true,
+          "sortOrder": 1,
+          "modifierGroups": [
+            {
+              "name": "Spice level",
+              "minSelect": 1,
+              "maxSelect": 1,
+              "isRequired": true,
+              "sortOrder": 1,
+              "options": [
+                { "name": "Mild", "priceDelta": 0, "isDefault": true, "sortOrder": 1 },
+                { "name": "Medium", "priceDelta": 0, "sortOrder": 2 },
+                { "name": "Hot", "priceDelta": 0, "sortOrder": 3 }
+              ]
+            },
+            {
+              "name": "Extras",
+              "minSelect": 0,
+              "maxSelect": 2,
+              "sortOrder": 2,
+              "options": [
+                { "name": "Add egg", "priceDelta": 40, "sortOrder": 1 },
+                { "name": "Extra chicken", "priceDelta": 90, "sortOrder": 2 }
+              ]
+            }
+          ]
+        },
+        {
+          "sku": "CHW-VEG",
+          "name": "Vegetable Chowmein",
+          "description": "Noodles with cabbage, carrot, capsicum, and spring onion.",
+          "price": 230,
+          "cost": 85,
+          "isVegetarian": true,
+          "sortOrder": 2
+        },
+        {
+          "sku": "CHW-EGG",
+          "name": "Egg Chowmein",
+          "description": "Noodles tossed with egg, vegetables, and house chilli sauce.",
+          "price": 250,
+          "cost": 95,
+          "sortOrder": 3
+        },
+        {
+          "sku": "THU-CHK",
+          "name": "Chicken Thukpa",
+          "description": "Himalayan noodle soup with chicken, vegetables, and timur broth.",
+          "price": 300,
+          "cost": 125,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "Tandoor & Curries",
+      "description": "Charcoal tandoor breads and slow-simmered curries.",
+      "sortOrder": 5,
+      "items": [
+        {
+          "sku": "BUT-CHK",
+          "name": "Butter Chicken",
+          "description": "Tandoor chicken in a tomato–butter gravy with cream and fenugreek.",
+          "price": 480,
+          "cost": 220,
+          "sortOrder": 1
+        },
+        {
+          "sku": "CHK-KOR",
+          "name": "Chicken Korma",
+          "description": "Chicken simmered with yogurt, cashew, and warm spices.",
+          "price": 440,
+          "cost": 200,
+          "sortOrder": 2
+        },
+        {
+          "sku": "PAN-BUT",
+          "name": "Paneer Butter Masala",
+          "description": "House paneer in a silky tomato–cashew gravy.",
+          "price": 400,
+          "cost": 170,
+          "isVegetarian": true,
+          "sortOrder": 3
+        },
+        {
+          "sku": "DAL-TAD",
+          "name": "Dal Tadka",
+          "description": "Yellow lentils tempered with ghee, cumin, garlic, and dried chilli.",
+          "price": 220,
+          "cost": 70,
+          "isVegetarian": true,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "name": "Breads",
+      "description": "Baked and griddled fresh to order.",
+      "sortOrder": 6,
+      "items": [
+        {
+          "sku": "BRE-NAA",
+          "name": "Butter Naan",
+          "description": "Tandoor naan brushed with butter.",
+          "price": 80,
+          "cost": 25,
+          "isVegetarian": true,
+          "sortOrder": 1
+        },
+        {
+          "sku": "BRE-GAR",
+          "name": "Garlic Naan",
+          "description": "Tandoor naan with garlic and coriander.",
+          "price": 100,
+          "cost": 30,
+          "isVegetarian": true,
+          "sortOrder": 2
+        },
+        {
+          "sku": "BRE-ROT",
+          "name": "Tawa Roti",
+          "description": "Whole-wheat roti from the tawa.",
+          "price": 30,
+          "cost": 10,
+          "isVegetarian": true,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "name": "Desserts",
+      "description": "Something sweet to finish.",
+      "sortOrder": 7,
+      "items": [
+        {
+          "sku": "DES-SIK",
+          "name": "Sikarni",
+          "description": "Hung yogurt with cardamom, pistachio, and jaggery.",
+          "price": 180,
+          "cost": 70,
+          "isVegetarian": true,
+          "sortOrder": 1
+        },
+        {
+          "sku": "DES-GUL",
+          "name": "Gulab Jamun",
+          "description": "Two warm milk dumplings in cardamom syrup.",
+          "price": 150,
+          "cost": 55,
+          "isVegetarian": true,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "name": "Beverages",
+      "description": "Tea, coffee, and cooling drinks.",
+      "sortOrder": 8,
+      "items": [
+        {
+          "sku": "BEV-MTE",
+          "name": "Masala Milk Tea",
+          "description": "Milk tea brewed with cardamom, cloves, and ginger.",
+          "price": 60,
+          "cost": 20,
+          "isVegetarian": true,
+          "sortOrder": 1
+        },
+        {
+          "sku": "BEV-BTE",
+          "name": "Black Tea",
+          "description": "Strong Nepali black tea.",
+          "price": 40,
+          "cost": 12,
+          "isVegetarian": true,
+          "sortOrder": 2
+        },
+        {
+          "sku": "BEV-COF",
+          "name": "Black Coffee",
+          "description": "Freshly brewed black coffee.",
+          "price": 80,
+          "cost": 30,
+          "isVegetarian": true,
+          "sortOrder": 3
+        },
+        {
+          "sku": "BEV-LAS",
+          "name": "Sweet Lassi",
+          "description": "Chilled yogurt drink with a touch of cardamom.",
+          "price": 120,
+          "cost": 45,
+          "isVegetarian": true,
+          "sortOrder": 4
+        },
+        {
+          "sku": "BEV-LIM",
+          "name": "Fresh Lime Soda",
+          "description": "Lime, soda, and a pinch of black salt.",
+          "price": 110,
+          "cost": 35,
+          "isVegetarian": true,
+          "sortOrder": 5
+        },
+        {
+          "sku": "BEV-WAT",
+          "name": "Bottled Water",
+          "description": "Chilled 1-litre bottled water.",
+          "price": 40,
+          "cost": 20,
+          "isVegetarian": true,
+          "sortOrder": 6
+        }
+      ]
+    }
+  ],
+  "ingredients": [
+    { "name": "Basmati Rice", "unit": "kg", "openingStock": 40, "reorderLevel": 10, "costPerUnit": 145, "category": "Grains" },
+    { "name": "Chicken", "unit": "kg", "openingStock": 25, "reorderLevel": 8, "costPerUnit": 320, "category": "Meat" },
+    { "name": "Buff", "unit": "kg", "openingStock": 12, "reorderLevel": 5, "costPerUnit": 280, "category": "Meat" },
+    { "name": "Mutton", "unit": "kg", "openingStock": 8, "reorderLevel": 4, "costPerUnit": 950, "category": "Meat" },
+    { "name": "Wheat Flour", "unit": "kg", "openingStock": 20, "reorderLevel": 8, "costPerUnit": 75, "category": "Grains" },
+    { "name": "All-purpose Flour", "unit": "kg", "openingStock": 12, "reorderLevel": 5, "costPerUnit": 85, "category": "Grains" },
+    { "name": "Cooking Oil", "unit": "L", "openingStock": 30, "reorderLevel": 10, "costPerUnit": 210, "category": "Pantry" },
+    { "name": "Onion", "unit": "kg", "openingStock": 20, "reorderLevel": 8, "costPerUnit": 65, "category": "Vegetables" },
+    { "name": "Tomato", "unit": "kg", "openingStock": 12, "reorderLevel": 6, "costPerUnit": 70, "category": "Vegetables" },
+    { "name": "Potato", "unit": "kg", "openingStock": 25, "reorderLevel": 10, "costPerUnit": 55, "category": "Vegetables" },
+    { "name": "Cabbage", "unit": "kg", "openingStock": 10, "reorderLevel": 4, "costPerUnit": 45, "category": "Vegetables" },
+    { "name": "Carrot", "unit": "kg", "openingStock": 8, "reorderLevel": 3, "costPerUnit": 60, "category": "Vegetables" },
+    { "name": "Spring Onion", "unit": "kg", "openingStock": 5, "reorderLevel": 2, "costPerUnit": 90, "category": "Vegetables" },
+    { "name": "Milk", "unit": "L", "openingStock": 20, "reorderLevel": 8, "costPerUnit": 95, "category": "Dairy" },
+    { "name": "Paneer", "unit": "kg", "openingStock": 6, "reorderLevel": 3, "costPerUnit": 480, "category": "Dairy" },
+    { "name": "Eggs", "unit": "pcs", "openingStock": 120, "reorderLevel": 36, "costPerUnit": 18, "category": "Dairy" },
+    { "name": "Tea Leaves", "unit": "kg", "openingStock": 2, "reorderLevel": 1, "costPerUnit": 650, "category": "Pantry" },
+    { "name": "Coffee Powder", "unit": "kg", "openingStock": 1, "reorderLevel": 0.5, "costPerUnit": 1400, "category": "Pantry" },
+    { "name": "Sugar", "unit": "kg", "openingStock": 15, "reorderLevel": 5, "costPerUnit": 105, "category": "Pantry" },
+    { "name": "Salt", "unit": "kg", "openingStock": 10, "reorderLevel": 4, "costPerUnit": 25, "category": "Pantry" },
+    { "name": "Ginger", "unit": "kg", "openingStock": 4, "reorderLevel": 1, "costPerUnit": 180, "category": "Vegetables" },
+    { "name": "Garlic", "unit": "kg", "openingStock": 4, "reorderLevel": 1, "costPerUnit": 220, "category": "Vegetables" },
+    { "name": "Green Chilli", "unit": "kg", "openingStock": 3, "reorderLevel": 1, "costPerUnit": 120, "category": "Vegetables" },
+    { "name": "Gundruk", "unit": "kg", "openingStock": 5, "reorderLevel": 2, "costPerUnit": 300, "category": "Pantry" },
+    { "name": "Bottled Water", "unit": "pcs", "openingStock": 72, "reorderLevel": 24, "costPerUnit": 20, "category": "Beverages" }
+  ],
+  "tables": [
+    { "label": "T-01", "zone": "Ground Floor", "seats": 2 },
+    { "label": "T-02", "zone": "Ground Floor", "seats": 2 },
+    { "label": "T-03", "zone": "Ground Floor", "seats": 4 },
+    { "label": "T-04", "zone": "Ground Floor", "seats": 4 },
+    { "label": "T-05", "zone": "Ground Floor", "seats": 4 },
+    { "label": "T-06", "zone": "Ground Floor", "seats": 6 },
+    { "label": "C-01", "zone": "Family Cabin", "seats": 6 },
+    { "label": "C-02", "zone": "Family Cabin", "seats": 8 },
+    { "label": "G-01", "zone": "Garden", "seats": 4 },
+    { "label": "G-02", "zone": "Garden", "seats": 4 },
+    { "label": "G-03", "zone": "Garden", "seats": 6 },
+    { "label": "B-01", "zone": "Bar Counter", "seats": 2 }
+  ]
+}

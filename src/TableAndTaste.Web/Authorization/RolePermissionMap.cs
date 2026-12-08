@@ -6,19 +6,7 @@ public static class RolePermissionMap
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
         {
             [Roles.PlatformSuperAdmin] =
-            [
-                Permissions.Platform.OrganizationsManage,
-                Permissions.Platform.SettingsManage,
-                Permissions.Platform.AuditRead,
-                Permissions.Organization.Read,
-                Permissions.Organization.UsersRead,
-                Permissions.Organization.RolesRead,
-                Permissions.Branch.Read,
-                Permissions.Branch.UsersRead,
-                Permissions.Menu.Read,
-                Permissions.Reports.Read,
-                Permissions.Audit.Read
-            ],
+                Permissions.All.Select(permission => permission.Key).ToArray(),
 
             [Roles.RestaurantOwnerAdmin] =
             [

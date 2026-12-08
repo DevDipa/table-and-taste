@@ -1,10 +1,11 @@
-﻿@{
+﻿@model HomePageViewModel
+@{
     ViewData["Title"] = "Nepali kitchen in Birtamode";
 }
 
 <partial name="_Hero" />
 <partial name="_FeatureStrip" />
-<partial name="_MenuHighlights" />
+<partial name="_MenuHighlights" model="Model" />
 <partial name="_Story" />
 <partial name="_ExperienceCta" />
 <partial name="_Visit" />

@@ -195,7 +195,7 @@ public class StaffController : Controller
             nameof(StaffInvitation),
             invitation.Id.ToString(),
             organizationId: organizationId.Value,
-            detailsJson: $"{{\"email\":\"{email}\",\"role\":\"{role.Name}\"}}",
+            detailsJson: AuditDetails.Serialize(new { email, role = role.Name }),
             cancellationToken: cancellationToken);
 
         _logger.LogInformation(
