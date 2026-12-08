@@ -1,7 +1,28 @@
 @inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 @{
-    var canViewStaff = User.Identity?.IsAuthenticated == true &&
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var canViewStaff = isAuthenticated &&
         (await AuthorizationService.AuthorizeAsync(User, Permissions.Organization.UsersRead)).Succeeded;
+    var canViewMenu = isAuthenticated &&
+        (await AuthorizationService.AuthorizeAsync(User, Permissions.Menu.Read)).Succeeded;
+    var canViewFloor = isAuthenticated &&
+        (await AuthorizationService.AuthorizeAsync(User, Permissions.Floor.Read)).Succeeded;
+    var canViewOrders = isAuthenticated &&
+        (await AuthorizationService.AuthorizeAsync(User, Permissions.Orders.Read)).Succeeded;
+    var canViewKitchen = isAuthenticated &&
+        (await AuthorizationService.AuthorizeAsync(User, Permissions.Kitchen.Read)).Succeeded;
+    var canManageSettings = isAuthenticated &&
+        (await AuthorizationService.AuthorizeAsync(User, Permissions.Organization.SettingsManage)).Succeeded;
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string NavClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "nav-link active"
+            : "nav-link";
+    string? AriaCurrent(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
 }
 <aside class="navbar navbar-vertical navbar-expand-lg tt-sidebar" data-bs-theme="dark" aria-label="Staff navigation">
     <div class="container-fluid">
@@ -18,46 +39,75 @@
                 <div class="tt-sidebar-section">Workspace</div>
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link active" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-current="page">
+                        <a class="@NavClass("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-current="@AriaCurrent("Dashboard")">
                             <partial name="_Icon" model="@("layout-dashboard")" />
                             Overview
                         </a>
                     </li>
+                    @if (canViewFloor)
+                    {
+                        <li class="nav-item">
+                            <a class="@NavClass("Tables")" asp-area="Admin" asp-controller="Tables" asp-action="Index" aria-current="@AriaCurrent("Tables")">
+                                <partial name="_Icon" model="@("armchair")" />
+                                Dining floor
+                            </a>
+                        </li>
+                    }
+                    @if (canViewMenu)
+                    {
+                        <li class="nav-item">
+                            <a class="@NavClass("Menu")" asp-area="Admin" asp-controller="Menu" asp-action="Index" aria-current="@AriaCurrent("Menu")">
+                                <partial name="_Icon" model="@("tools-kitchen-2")" />
+                                Menu &amp; kitchen
+                            </a>
+                        </li>
+                    }
+                    @if (canViewOrders)
+                    {
+                        <li class="nav-item">
+                            <a class="@NavClass("Orders")" asp-area="Admin" asp-controller="Orders" asp-action="Index" aria-current="@AriaCurrent("Orders")">
+                                <partial name="_Icon" model="@("shopping-bag")" />
+                                Orders
+                            </a>
+                        </li>
+                    }
+                    @if (canViewKitchen)
+                    {
+                        <li class="nav-item">
+                            <a class="@NavClass("Kitchen")" asp-area="Admin" asp-controller="Kitchen" asp-action="Index" aria-current="@AriaCurrent("Kitchen")">
+                                <partial name="_Icon" model="@("chef-hat")" />
+                                Kitchen board
+                            </a>
+                        </li>
+                    }
+                    @if (canViewFloor)
+                    {
+                        <li class="nav-item">
+                            <a class="@NavClass("ServiceRequests")" asp-area="Admin" asp-controller="ServiceRequests" asp-action="Index" aria-current="@AriaCurrent("ServiceRequests")">
+                                <partial name="_Icon" model="@("bell")" />
+                                Service requests
+                            </a>
+                        </li>
+                    }
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link disabled" aria-disabled="true" tabindex="-1">
                             <partial name="_Icon" model="@("calendar-event")" />
                             Reservations
-                            <span class="tt-nav-badge">6</span>
+                            <span class="tt-nav-badge">Soon</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <partial name="_Icon" model="@("armchair")" />
-                            Dining floor
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <partial name="_Icon" model="@("shopping-cart")" />
-                            Orders
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <partial name="_Icon" model="@("tools-kitchen-2")" />
-                            Menu &amp; kitchen
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link disabled" aria-disabled="true" tabindex="-1">
                             <partial name="_Icon" model="@("leaf")" />
                             Inventory
+                            <span class="tt-nav-badge">Soon</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link disabled" aria-disabled="true" tabindex="-1">
                             <partial name="_Icon" model="@("credit-card")" />
                             Billing
+                            <span class="tt-nav-badge">Soon</span>
                         </a>
                     </li>
                 </ul>
@@ -67,34 +117,26 @@
                     @if (canViewStaff)
                     {
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Staff" asp-action="Index">
+                            <a class="@NavClass("Staff")" asp-area="Admin" asp-controller="Staff" asp-action="Index" aria-current="@AriaCurrent("Staff")">
                                 <partial name="_Icon" model="@("user-plus")" />
                                 Staff &amp; access
                             </a>
                         </li>
                     }
+                    @if (canManageSettings)
+                    {
+                        <li class="nav-item">
+                            <a class="@NavClass("MasterData")" asp-area="Admin" asp-controller="MasterData" asp-action="Index" aria-current="@AriaCurrent("MasterData")">
+                                <partial name="_Icon" model="@("database-import")" />
+                                Master data
+                            </a>
+                        </li>
+                    }
                     <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <partial name="_Icon" model="@("users")" />
-                            Guests
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <partial name="_Icon" model="@("user")" />
-                            Employees
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
-                            <partial name="_Icon" model="@("chart-bar")" />
-                            Reports
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">
+                        <a class="nav-link disabled" aria-disabled="true" tabindex="-1">
                             <partial name="_Icon" model="@("settings")" />
                             Settings
+                            <span class="tt-nav-badge">Soon</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -112,12 +154,6 @@
                         </form>
                     </li>
                 </ul>
-
-                <div class="tt-sidebar-card">
-                    <partial name="_Icon" model="@("sparkles")" />
-                    <strong>Demo mode</strong>
-                    <p>Sample service figures and guests for Table &amp; Taste, Birtamode. Live bookings and billing are not connected yet.</p>
-                </div>
             </div>
         </div>
     </div>

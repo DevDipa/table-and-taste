@@ -1,0 +1,97 @@
+@model MasterDataViewModel
+@{
+    ViewData["Title"] = "Master data";
+}
+
+@if (TempData["MasterDataSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+@if (TempData["MasterDataError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Setup</span>
+        <h1>Owner-approved master data</h1>
+        <p>Preview and import the restaurant's menu, ingredients, and table plan from the versioned master data file. The import is additive and will not create sales history.</p>
+    </div>
+</div>
+
+<div class="card tt-card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">Preview</h2>
+        <span class="card-subtitle">
+            @if (Model.FileModifiedUtc is not null)
+            {
+                <text>File updated @Model.FileModifiedUtc.Value.ToString("MMM d, yyyy HH:mm") UTC</text>
+            }
+            else
+            {
+                <text>No master data file found</text>
+            }
+        </span>
+    </div>
+    <div class="card-body">
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <div class="alert alert-danger mb-0" role="alert">@Model.Error</div>
+        }
+        else if (Model.Preview is not null)
+        {
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <div class="tt-preview-stat">
+                        <span>Categories</span>
+                        <strong>@(Model.Preview.CategoriesCreated) new · @(Model.Preview.CategoriesUpdated) existing</strong>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="tt-preview-stat">
+                        <span>Menu items</span>
+                        <strong>@(Model.Preview.ItemsCreated) new · @(Model.Preview.ItemsUpdated) existing</strong>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="tt-preview-stat">
+                        <span>Tables</span>
+                        <strong>@(Model.Preview.TablesCreated) new · @(Model.Preview.TablesUpdated) existing</strong>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="tt-preview-stat">
+                        <span>Modifier groups</span>
+                        <strong>@(Model.Preview.ModifierGroupsCreated) new · @(Model.Preview.ModifierGroupsUpdated) existing</strong>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <form asp-area="Admin" asp-controller="MasterData" asp-action="Import" method="post" onsubmit="return confirm('Import this master data into the live database?');">
+                <p class="text-secondary">Existing items are updated in place. Availability flags, table statuses, and generated QR codes are preserved.</p>
+                <button class="tt-btn tt-btn-primary" type="submit">
+                    <partial name="_Icon" model="@("database-import")" />
+                    Import master data
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="card tt-card">
+    <div class="card-header">
+        <h2 class="card-title">How this works</h2>
+    </div>
+    <div class="card-body">
+        <ol class="mb-0 text-secondary">
+            <li>The owner reviews and edits <code>Data/MasterData/master-data.json</code>.</li>
+            <li>Preview shows which records will be created or updated.</li>
+            <li>Import writes the approved records and adds an audit entry.</li>
+            <li>No orders, payments, customers, or sales history are created by an import.</li>
+        </ol>
+    </div>
+</div>

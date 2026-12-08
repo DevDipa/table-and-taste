@@ -1,67 +1,78 @@
+@model HomePageViewModel
+@{
+    var contactEmail = string.IsNullOrWhiteSpace(Model.ContactEmail)
+        ? "hello@tableandtaste.com.np"
+        : Model.ContactEmail;
+}
+
 <section class="tt-section menu-section" id="menu">
     <div class="container-xl">
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
             <div class="tt-section-head mb-0">
                 <span class="tt-eyebrow">From our kitchen</span>
                 <h2 class="tt-heading mb-3">Nepali favourites, made fresh and served generously.</h2>
-                <p class="tt-lead mb-0">Three of the dishes our regulars order again and again. The full menu also includes thali sets, noodles, snacks, and seasonal vegetables from Jhapa.</p>
+                <p class="tt-lead mb-0">Dishes the kitchen is proud to serve right now. The in-house menu also includes thali sets, noodles, snacks, and seasonal vegetables from Jhapa.</p>
             </div>
             <a class="tt-link mb-2" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="visit">Plan your visit</a>
         </div>
 
-        <div class="dish-grid mt-5">
-            <article class="dish-card tt-reveal">
-                <div class="dish-media">
-                    <img src="~/images/dish-momo.jpg" alt="Steamed momo dumplings with tomato achar" loading="lazy" asp-append-version="true" />
-                    <span class="dish-price">Rs. 220</span>
-                </div>
-                <div class="dish-body">
-                    <span class="dish-category">Momo</span>
-                    <h3 class="dish-title">Steamed chicken momo</h3>
-                    <p class="dish-copy">Ten hand-folded dumplings, steamed to order and served with a bright tomato–sesame achar.</p>
-                    <div class="dish-tags">
-                        <span class="dish-tag">10 pieces</span>
-                        <span class="dish-tag">Most ordered</span>
+        @if (Model.FeaturedItems.Count == 0)
+        {
+            <div class="dish-grid mt-5">
+                <article class="dish-card tt-reveal">
+                    <div class="dish-body">
+                        <span class="dish-category">Menu</span>
+                        <h3 class="dish-title">Today's specials are being prepared</h3>
+                        <p class="dish-copy">The kitchen updates featured dishes daily. Ask us about today's menu when you arrive, or call ahead and we will help you choose.</p>
+                        <div class="dish-tags">
+                            <span class="dish-tag">Seasonal</span>
+                            <span class="dish-tag">Made to order</span>
+                        </div>
                     </div>
-                </div>
-            </article>
-
-            <article class="dish-card tt-reveal">
-                <div class="dish-media">
-                    <img src="~/images/dish-thakali.jpg" alt="Thakali khana set with dal, bhat, vegetables, and pickles" loading="lazy" asp-append-version="true" />
-                    <span class="dish-price">Rs. 550</span>
-                </div>
-                <div class="dish-body">
-                    <span class="dish-category">Thali</span>
-                    <h3 class="dish-title">Thakali khana set</h3>
-                    <p class="dish-copy">Dal, bhat, seasonal saag, aloo tareko, pickles, and a choice of chicken or buff curry.</p>
-                    <div class="dish-tags">
-                        <span class="dish-tag">House favourite</span>
-                        <span class="dish-tag">Lunch &amp; dinner</span>
-                    </div>
-                </div>
-            </article>
-
-            <article class="dish-card tt-reveal">
-                <div class="dish-media">
-                    <img src="~/images/dish-chowmein.jpg" alt="Wok-tossed chowmein noodles with vegetables" loading="lazy" asp-append-version="true" />
-                    <span class="dish-price">Rs. 280</span>
-                </div>
-                <div class="dish-body">
-                    <span class="dish-category">Noodles</span>
-                    <h3 class="dish-title">Chicken chowmein</h3>
-                    <p class="dish-copy">Wok-tossed noodles with cabbage, carrot, spring onion, and a house-made chilli sauce.</p>
-                    <div class="dish-tags">
-                        <span class="dish-tag">Wok fresh</span>
-                        <span class="dish-tag">Spice on request</span>
-                    </div>
-                </div>
-            </article>
-        </div>
+                </article>
+            </div>
+        }
+        else
+        {
+            <div class="dish-grid mt-5">
+                @foreach (var item in Model.FeaturedItems)
+                {
+                    <article class="dish-card tt-reveal">
+                        <div class="dish-media@(string.IsNullOrWhiteSpace(item.ImagePath) ? " dish-media-empty" : string.Empty)">
+                            @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                            {
+                                <img src="@item.ImagePath" alt="@item.Name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="dish-media-mark" aria-hidden="true">
+                                    <partial name="_Icon" model="@("tools-kitchen-2")" />
+                                </span>
+                            }
+                            <span class="dish-price">Rs. @item.Price.ToString("0.##")</span>
+                        </div>
+                        <div class="dish-body">
+                            <span class="dish-category">@item.CategoryName</span>
+                            <h3 class="dish-title">@item.Name</h3>
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p class="dish-copy">@item.Description</p>
+                            }
+                            @if (item.IsVegetarian)
+                            {
+                                <div class="dish-tags">
+                                    <span class="dish-tag">Vegetarian</span>
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
 
         <div class="menu-footer">
             <p class="tt-muted mb-0">The full menu changes with the season and the market. Tell us about allergies or dietary needs when you book — we will help you choose.</p>
-            <a class="btn-tt-dark" href="mailto:hello@tableandtaste.example?subject=Today%27s%20menu">
+            <a class="btn-tt-dark" href="mailto:@contactEmail?subject=Today%27s%20menu">
                 Ask about today's menu
                 <partial name="_Icon" model="@("mail")" />
             </a>

@@ -1,0 +1,289 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"Order #{Model.OrderNumber}";
+}
+
+@if (TempData["OrderSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+@if (TempData["OrderError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Order #@Model.OrderNumber</span>
+        <h1>
+            Order #@Model.OrderNumber
+            <span class="badge @Model.StatusTone">@Model.StatusLabel</span>
+        </h1>
+        <p>
+            @Model.TypeLabel
+            @if (!string.IsNullOrWhiteSpace(Model.TableLabel))
+            {
+                <span>· Table @Model.TableLabel</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Zone))
+                {
+                    <span>· @Model.Zone</span>
+                }
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.GuestName))
+            {
+                <span>· @Model.GuestName</span>
+            }
+        </p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("clock")" />
+            Opened @Model.CreatedLocal by @Model.CreatedByName
+            @if (!string.IsNullOrWhiteSpace(Model.SentToKitchenLocal))
+            {
+                <span>· sent to kitchen @Model.SentToKitchenLocal</span>
+            }
+        </p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+            <partial name="_Icon" model="@("chevron-left")" />
+            All orders
+        </a>
+        @if (Model.CanSendToKitchen)
+        {
+            <form asp-area="Admin" asp-controller="Orders" asp-action="SendToKitchen" asp-route-id="@Model.Id" method="post">
+                <button class="tt-btn tt-btn-primary" type="submit">
+                    <partial name="_Icon" model="@("chef-hat")" />
+                    Send to kitchen
+                </button>
+            </form>
+        }
+        @if (Model.CanMarkServed)
+        {
+            <form asp-area="Admin" asp-controller="Orders" asp-action="Serve" asp-route-id="@Model.Id" method="post">
+                <button class="tt-btn" type="submit">
+                    <partial name="_Icon" model="@("circle-check")" />
+                    Serve ready items
+                </button>
+            </form>
+        }
+        @if (Model.CanComplete)
+        {
+            <form asp-area="Admin" asp-controller="Orders" asp-action="Complete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Complete order #@Model.OrderNumber?');">
+                <button class="tt-btn tt-btn-primary" type="submit">
+                    <partial name="_Icon" model="@("check")" />
+                    Complete order
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="card tt-card">
+            <div class="card-header">
+                <h2 class="card-title">Items</h2>
+                <span class="card-subtitle">@Model.Items.Sum(item => item.Quantity) item(s) on this order</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table tt-table table-vcenter">
+                    <thead>
+                        <tr>
+                            <th>Dish</th>
+                            <th class="text-end">Qty</th>
+                            <th class="text-end">Line total</th>
+                            <th>Status</th>
+                            @if (Model.CanEditItems)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.Name</strong>
+                                    @if (item.Modifiers.Count > 0)
+                                    {
+                                        <div class="text-secondary small">@string.Join(" · ", item.Modifiers)</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                    {
+                                        <div class="text-secondary small">
+                                            <partial name="_Icon" model="@("notes")" />
+                                            @item.Notes
+                                        </div>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (item.CanChangeQuantity)
+                                    {
+                                        <form asp-area="Admin" asp-controller="Orders" asp-action="UpdateQuantity" asp-route-itemId="@item.Id" method="post" class="d-inline-flex gap-1 justify-content-end">
+                                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="50" class="form-control form-control-sm tt-qty-input" aria-label="Quantity for @item.Name" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Save</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span>@item.Quantity</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    Rs. @item.LineTotal.ToString("N2")
+                                    @if (item.ModifierTotal != 0m)
+                                    {
+                                        <div class="text-secondary small">incl. modifiers</div>
+                                    }
+                                </td>
+                                <td><span class="badge @item.StatusTone">@item.StatusLabel</span></td>
+                                @if (Model.CanEditItems)
+                                {
+                                    <td class="text-end">
+                                        @if (item.CanChangeQuantity)
+                                        {
+                                            <form asp-area="Admin" asp-controller="Orders" asp-action="RemoveItem" asp-route-itemId="@item.Id" method="post" onsubmit="return confirm('Remove @item.Name from this order?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <partial name="_Icon" model="@("trash")" />
+                                                    Remove
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                        @if (Model.Items.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="@(Model.CanEditItems ? 5 : 4)" class="text-center text-secondary py-4">No items yet. Add dishes from the menu below.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.CanCancel)
+            {
+                <div class="card-footer d-flex justify-content-end">
+                    <form asp-area="Admin" asp-controller="Orders" asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Cancel order #@Model.OrderNumber? This cannot be undone.');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                            <partial name="_Icon" model="@("ban")" />
+                            Cancel order
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        @if (Model.CanEditItems)
+        {
+            <div class="card tt-card mt-3">
+                <div class="card-header">
+                    <h2 class="card-title">Add dishes</h2>
+                    <span class="card-subtitle">Choose from the live menu for @Model.BranchName.</span>
+                </div>
+                <div class="card-body">
+                    @if (Model.Menu.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">No available menu items. Check Menu &amp; kitchen.</p>
+                    }
+                    else
+                    {
+                        @foreach (var category in Model.Menu)
+                        {
+                            <div class="mb-3">
+                                <h3 class="tt-eyebrow mb-2">@category.Name</h3>
+                                <div class="row g-2">
+                                    @foreach (var item in category.Items)
+                                    {
+                                        <div class="col-12 col-md-6">
+                                            <a class="tt-picker-item" asp-area="Admin" asp-controller="Orders" asp-action="AddItem" asp-route-id="@Model.Id" asp-route-menuItemId="@item.Id">
+                                                @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                                {
+                                                    <img class="tt-picker-thumb" src="@item.ImagePath" alt="" loading="lazy" />
+                                                }
+                                                else
+                                                {
+                                                    <span class="tt-picker-thumb tt-picker-thumb-empty" aria-hidden="true">
+                                                        <partial name="_Icon" model="@("tools-kitchen-2")" />
+                                                    </span>
+                                                }
+                                                <span class="tt-picker-copy">
+                                                    <strong>@item.Name</strong>
+                                                    <span>Rs. @item.Price.ToString("N2")@(item.HasModifiers ? " · choices" : "")</span>
+                                                </span>
+                                                <partial name="_Icon" model="@("plus")" />
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card tt-card mb-3">
+            <div class="card-header">
+                <h2 class="card-title">Bill summary</h2>
+                <span class="card-subtitle">@Model.TypeLabel</span>
+            </div>
+            <div class="card-body">
+                <dl class="tt-summary-list mb-0">
+                    <div>
+                        <dt>Subtotal</dt>
+                        <dd>Rs. @Model.Subtotal.ToString("N2")</dd>
+                    </div>
+                    <div>
+                        <dt>Tax</dt>
+                        <dd>Rs. @Model.TaxAmount.ToString("N2")</dd>
+                    </div>
+                    <div class="tt-summary-total">
+                        <dt>Total</dt>
+                        <dd>Rs. @Model.TotalAmount.ToString("N2")</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card tt-card">
+            <div class="card-header">
+                <h2 class="card-title">Guest &amp; notes</h2>
+                <span class="card-subtitle">Order #@Model.OrderNumber</span>
+            </div>
+            <div class="card-body">
+                <dl class="tt-detail-list mb-0">
+                    <div>
+                        <dt>Guest</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(Model.GuestName) ? "Walk-in" : Model.GuestName)</dd>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.GuestPhone))
+                    {
+                        <div>
+                            <dt>Phone</dt>
+                            <dd>@Model.GuestPhone</dd>
+                        </div>
+                    }
+                    <div>
+                        <dt>Table</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "Takeaway" : Model.TableLabel)</dd>
+                    </div>
+                    <div>
+                        <dt>Opened</dt>
+                        <dd>@Model.CreatedLocal</dd>
+                    </div>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <hr />
+                    <p class="text-secondary mb-0">@Model.Notes</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

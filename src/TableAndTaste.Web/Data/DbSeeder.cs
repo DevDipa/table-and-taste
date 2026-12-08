@@ -25,11 +25,19 @@ public static class DbSeeder
 
         await SeedRolesAsync(scope.ServiceProvider, logger, cancellationToken);
         await SeedPermissionsAsync(dbContext, cancellationToken);
+        await EnsureFoundationAsync(dbContext, configuration, logger, cancellationToken);
 
         if (environment.IsDevelopment())
         {
             await SeedDevelopmentOwnerAsync(
                 scope.ServiceProvider,
+                dbContext,
+                configuration,
+                logger,
+                cancellationToken);
+            await SeedDevelopmentPlatformAdminAsync(
+                scope.ServiceProvider,
+                dbContext,
                 configuration,
                 logger,
                 cancellationToken);
@@ -193,41 +201,20 @@ public static class DbSeeder
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    private static async Task SeedDevelopmentOwnerAsync(
-        IServiceProvider services,
+    private static async Task EnsureFoundationAsync(
+        ApplicationDbContext dbContext,
         IConfiguration configuration,
         ILogger logger,
         CancellationToken cancellationToken)
     {
-        var email = configuration["Bootstrap:OwnerEmail"];
-        var password = configuration["Bootstrap:OwnerPassword"];
-
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-        {
-            logger.LogInformation(
-                "Development bootstrap owner is not configured. Set Bootstrap:OwnerEmail and Bootstrap:OwnerPassword with user-secrets to create it.");
-            return;
-        }
-
-        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-        var dbContext = services.GetRequiredService<ApplicationDbContext>();
-
-        var existingUser = await userManager.FindByEmailAsync(email.Trim());
-        if (existingUser is not null)
-        {
-            logger.LogInformation("Development bootstrap owner already exists.");
-            return;
-        }
-
-        var organizationName = configuration["Bootstrap:OrganizationName"] ?? "Table & Taste";
+        var organizationName = configuration["Bootstrap:OrganizationName"] ?? "The Trio";
+        var brandName = configuration["Bootstrap:BrandName"] ?? "Table & Taste";
         var branchName = configuration["Bootstrap:BranchName"] ?? "Birtamode";
         var branchCode = configuration["Bootstrap:BranchCode"] ?? "BTT-01";
-        var ownerFullName = configuration["Bootstrap:OwnerFullName"] ?? "Development Owner";
 
         var organization = await dbContext.RestaurantOrganizations
-            .FirstOrDefaultAsync(
-                candidate => candidate.Name == organizationName,
-                cancellationToken);
+            .OrderBy(candidate => candidate.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (organization is null)
         {
@@ -235,11 +222,30 @@ public static class DbSeeder
             {
                 Name = organizationName,
                 LegalName = organizationName,
+                BrandName = brandName,
+                Address = "Mechi Highway, Birtamode-05, Jhapa 57204, Nepal",
+                Phone = "+977 23-540118",
+                Email = "hello@tableandtaste.com.np",
+                Currency = "NPR",
                 TimeZone = "Asia/Kathmandu",
                 Status = "Active"
             };
 
             dbContext.RestaurantOrganizations.Add(organization);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Created restaurant organization {Name}.", organization.Name);
+        }
+        else
+        {
+            organization.Name = string.IsNullOrWhiteSpace(organization.Name) ? organizationName : organization.Name;
+            organization.LegalName ??= organizationName;
+            organization.BrandName ??= brandName;
+            organization.Address ??= "Mechi Highway, Birtamode-05, Jhapa 57204, Nepal";
+            organization.Phone ??= "+977 23-540118";
+            organization.Email ??= "hello@tableandtaste.com.np";
+            organization.Currency = string.IsNullOrWhiteSpace(organization.Currency) ? "NPR" : organization.Currency;
+            organization.TimeZone = string.IsNullOrWhiteSpace(organization.TimeZone) ? "Asia/Kathmandu" : organization.TimeZone;
+            organization.Status = string.IsNullOrWhiteSpace(organization.Status) ? "Active" : organization.Status;
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
@@ -255,14 +261,57 @@ public static class DbSeeder
                 OrganizationId = organization.Id,
                 Name = branchName,
                 Code = branchCode,
+                Address = "Mechi Highway, Birtamode-05, Jhapa 57204, Nepal",
                 TimeZone = "Asia/Kathmandu",
                 Status = "Active"
             };
 
             dbContext.Branches.Add(branch);
             await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Created default branch {Code}.", branch.Code);
+        }
+    }
+
+    private static async Task SeedDevelopmentOwnerAsync(
+        IServiceProvider services,
+        ApplicationDbContext dbContext,
+        IConfiguration configuration,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var email = configuration["Bootstrap:OwnerEmail"];
+        var password = configuration["Bootstrap:OwnerPassword"];
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            logger.LogInformation(
+                "Development bootstrap owner is not configured. Set Bootstrap:OwnerEmail and Bootstrap:OwnerPassword with user-secrets to create it.");
+            return;
         }
 
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var existingUser = await userManager.FindByEmailAsync(email.Trim());
+        if (existingUser is not null)
+        {
+            logger.LogInformation("Development bootstrap owner already exists.");
+            return;
+        }
+
+        var organization = await dbContext.RestaurantOrganizations
+            .OrderBy(candidate => candidate.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (organization is null)
+        {
+            logger.LogWarning("No organization exists; cannot create bootstrap owner.");
+            return;
+        }
+
+        var branch = await dbContext.Branches
+            .Where(candidate => candidate.OrganizationId == organization.Id)
+            .OrderBy(candidate => candidate.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var ownerFullName = configuration["Bootstrap:OwnerFullName"] ?? "Suman Rajbanshi";
         var owner = new ApplicationUser
         {
             UserName = email.Trim(),
@@ -278,31 +327,88 @@ public static class DbSeeder
         var createResult = await userManager.CreateAsync(owner, password);
         if (!createResult.Succeeded)
         {
-            logger.LogError(
-                "Development bootstrap owner could not be created: {Errors}",
-                DescribeErrors(createResult));
+            logger.LogError("Development bootstrap owner could not be created: {Errors}", DescribeErrors(createResult));
             return;
         }
 
         var roleResult = await userManager.AddToRoleAsync(owner, Roles.RestaurantOwnerAdmin);
         if (!roleResult.Succeeded)
         {
-            logger.LogError(
-                "Development bootstrap owner role could not be assigned: {Errors}",
-                DescribeErrors(roleResult));
+            logger.LogError("Development bootstrap owner role could not be assigned: {Errors}", DescribeErrors(roleResult));
             return;
         }
 
-        dbContext.UserBranchAssignments.Add(new UserBranchAssignment
+        if (branch is not null)
         {
-            UserId = owner.Id,
-            BranchId = branch.Id,
-            AssignmentType = BranchAssignmentType.Manager
-        });
-
-        await dbContext.SaveChangesAsync(cancellationToken);
+            dbContext.UserBranchAssignments.Add(new UserBranchAssignment
+            {
+                UserId = owner.Id,
+                BranchId = branch.Id,
+                AssignmentType = BranchAssignmentType.Manager
+            });
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
 
         logger.LogInformation("Development bootstrap owner was created.");
+    }
+
+    private static async Task SeedDevelopmentPlatformAdminAsync(
+        IServiceProvider services,
+        ApplicationDbContext dbContext,
+        IConfiguration configuration,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var email = configuration["Bootstrap:PlatformAdminEmail"];
+        var password = configuration["Bootstrap:PlatformAdminPassword"];
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            logger.LogInformation(
+                "Development Platform Admin bootstrap is not configured. Set Bootstrap:PlatformAdminEmail and Bootstrap:PlatformAdminPassword with user-secrets to create it.");
+            return;
+        }
+
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var existingUser = await userManager.FindByEmailAsync(email.Trim());
+        if (existingUser is not null)
+        {
+            logger.LogInformation("Development Platform Admin bootstrap user already exists.");
+            return;
+        }
+
+        var organization = await dbContext.RestaurantOrganizations
+            .OrderBy(candidate => candidate.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var fullName = configuration["Bootstrap:PlatformAdminFullName"] ?? "Platform Admin";
+        var admin = new ApplicationUser
+        {
+            UserName = email.Trim(),
+            Email = email.Trim(),
+            EmailConfirmed = true,
+            FullName = fullName,
+            OrganizationId = organization?.Id,
+            IsActive = true,
+            MustChangePassword = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var createResult = await userManager.CreateAsync(admin, password);
+        if (!createResult.Succeeded)
+        {
+            logger.LogError("Development Platform Admin could not be created: {Errors}", DescribeErrors(createResult));
+            return;
+        }
+
+        var roleResult = await userManager.AddToRoleAsync(admin, Roles.PlatformSuperAdmin);
+        if (!roleResult.Succeeded)
+        {
+            logger.LogError("Development Platform Admin role could not be assigned: {Errors}", DescribeErrors(roleResult));
+            return;
+        }
+
+        logger.LogInformation("Development Platform Admin bootstrap user was created.");
     }
 
     private static string DescribeErrors(IdentityResult result) =>

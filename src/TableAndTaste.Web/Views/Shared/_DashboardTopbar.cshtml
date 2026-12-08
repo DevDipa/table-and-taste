@@ -35,12 +35,6 @@
         </div>
 
         <div class="tt-topbar-actions">
-            <label class="tt-topbar-search">
-                <partial name="_Icon" model="@("search")" />
-                <span class="visually-hidden">Search reservations and guests</span>
-                <input type="search" placeholder="Search guests, tables..." />
-            </label>
-
             <button class="tt-icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
                 <svg class="icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <use href="#tt-icon-moon"></use>
@@ -50,12 +44,7 @@
                 </svg>
             </button>
 
-            <a class="tt-icon-btn" href="#" aria-label="Notifications">
-                <partial name="_Icon" model="@("bell")" />
-                <span class="tt-dot" aria-hidden="true"></span>
-            </a>
-
-            <a class="tt-user-chip" href="#">
+            <a class="tt-user-chip" asp-area="" asp-controller="Account" asp-action="ChangePassword" aria-label="Account and password">
                 <span class="tt-user-avatar">@initials</span>
                 <span class="tt-user-copy">
                     <strong>@fullName</strong>

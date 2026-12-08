@@ -1,0 +1,168 @@
+@model AddOrderItemViewModel
+@{
+    ViewData["Title"] = $"Add {Model.ItemName}";
+    var modifierTotal = Model.SelectedOptionIds.Count == 0
+        ? 0m
+        : Model.Groups.SelectMany(group => group.Options).Where(option => Model.SelectedOptionIds.Contains(option.Id)).Sum(option => option.PriceDelta);
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Order #@Model.OrderNumber@(!string.IsNullOrWhiteSpace(Model.TableLabel) ? $" · Table {Model.TableLabel}" : "")</span>
+        <h1>Add @Model.ItemName</h1>
+        <p>@(string.IsNullOrWhiteSpace(Model.Description) ? "Choose quantity and any kitchen notes." : Model.Description)</p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("currency-rupee")" />
+            Base price Rs. @Model.Price.ToString("N2")
+        </p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId">
+            <partial name="_Icon" model="@("chevron-left")" />
+            Back to order
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="card tt-card">
+            <div class="card-header">
+                <h2 class="card-title">Dish options</h2>
+                <span class="card-subtitle">Options marked required must be chosen.</span>
+            </div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Orders" asp-action="AddItem" method="post" novalidate>
+                    <input type="hidden" asp-for="OrderId" />
+                    <input type="hidden" asp-for="MenuItemId" />
+                    <input type="hidden" asp-for="OrderNumber" />
+                    <input type="hidden" asp-for="TableLabel" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    @if (Model.Groups.Count > 0)
+                    {
+                        foreach (var group in Model.Groups)
+                        {
+                            var minimum = group.IsRequired && group.MinSelect == 0 ? 1 : group.MinSelect;
+                            <div class="mb-4" data-modifier-group>
+                                <div class="d-flex justify-content-between align-items-baseline">
+                                    <h3 class="tt-eyebrow mb-1">@group.Name</h3>
+                                    <span class="text-secondary small">
+                                        @(minimum > 0 ? $"Choose at least {minimum}" : "Optional")
+                                        @if (group.MaxSelect > 0)
+                                        {
+                                            <span>· up to @group.MaxSelect</span>
+                                        }
+                                    </span>
+                                </div>
+                                <div class="row g-2">
+                                    @foreach (var option in group.Options)
+                                    {
+                                        var isChecked = Model.SelectedOptionIds.Contains(option.Id);
+                                        <div class="col-12 col-md-6">
+                                            <label class="tt-choice">
+                                                <input class="form-check-input tt-modifier-input"
+                                                       type="checkbox"
+                                                       name="SelectedOptionIds"
+                                                       value="@option.Id"
+                                                       data-max="@group.MaxSelect"
+                                                       checked="@isChecked" />
+                                                <span class="tt-choice-copy">
+                                                    <strong>@option.Name</strong>
+                                                    <span>
+                                                        @(option.PriceDelta == 0m
+                                                            ? "No extra charge"
+                                                            : $"+ Rs. {option.PriceDelta.ToString("N2")}")
+                                                    </span>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                                <span asp-validation-for="SelectedOptionIds" class="text-danger small"></span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-secondary">No options for this dish.</p>
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label" asp-for="Quantity">Quantity</label>
+                            <input class="form-control" asp-for="Quantity" type="number" min="1" max="50" />
+                            <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label class="form-label" asp-for="Notes">Kitchen note</label>
+                            <input class="form-control" asp-for="Notes" maxlength="500" placeholder="Less spicy, no onion, etc." />
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="tt-btn tt-btn-primary" type="submit">
+                            <partial name="_Icon" model="@("plus")" />
+                            Add to order
+                        </button>
+                        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card tt-card">
+            <div class="card-header">
+                <h2 class="card-title">Dish</h2>
+                <span class="card-subtitle">Order #@Model.OrderNumber</span>
+            </div>
+            <div class="card-body">
+                <dl class="tt-detail-list mb-0">
+                    <div>
+                        <dt>Base price</dt>
+                        <dd>Rs. @Model.Price.ToString("N2")</dd>
+                    </div>
+                    <div>
+                        <dt>Options</dt>
+                        <dd>Rs. @modifierTotal.ToString("N2")</dd>
+                    </div>
+                    <div>
+                        <dt>Quantity</dt>
+                        <dd>@Model.Quantity</dd>
+                    </div>
+                </dl>
+                <hr />
+                <p class="text-secondary small mb-0">The line total is calculated when you add the dish to the order.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            document.querySelectorAll('.tt-modifier-input').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    const max = parseInt(input.dataset.max || '0', 10);
+                    if (!input.checked || max <= 0) {
+                        return;
+                    }
+
+                    const group = input.closest('[data-modifier-group]');
+                    if (!group) {
+                        return;
+                    }
+
+                    const checked = group.querySelectorAll('.tt-modifier-input:checked');
+                    if (checked.length > max) {
+                        input.checked = false;
+                    }
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,179 @@
+@model ServiceRequestIndexViewModel
+@{
+    ViewData["Title"] = "Service requests";
+}
+
+@if (TempData["ServiceError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Floor</span>
+        <h1>Service requests</h1>
+        <p>Guests scan the table QR to call a waiter, ask for water, or request the bill.</p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("bell")" />
+            <strong>@Model.OpenRequests.Count</strong> open · @Model.BranchName
+        </p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+            <partial name="_Icon" model="@("shopping-bag")" />
+            Orders
+        </a>
+        <a class="tt-btn" asp-area="Admin" asp-controller="Tables" asp-action="Index">
+            <partial name="_Icon" model="@("armchair")" />
+            Dining floor
+        </a>
+    </div>
+</div>
+
+<div class="card tt-card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">Open requests</h2>
+        <span class="card-subtitle">Oldest first</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Table</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Raised</th>
+                    @if (Model.CanManage)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model.OpenRequests)
+                {
+                    <tr>
+                        <td>
+                            <strong>@request.TypeLabel</strong>
+                            @if (!string.IsNullOrWhiteSpace(request.Notes))
+                            {
+                                <div class="text-secondary small">@request.Notes</div>
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(request.TableLabel))
+                            {
+                                <span class="badge bg-secondary-lt">@request.TableLabel</span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">—</span>
+                            }
+                        </td>
+                        <td>
+                            @if (request.OrderNumber is not null)
+                            {
+                                <span>#@request.OrderNumber</span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">—</span>
+                            }
+                        </td>
+                        <td><span class="badge @request.StatusTone">@request.StatusLabel</span></td>
+                        <td>
+                            <div>@request.CreatedLocal</div>
+                            <div class="text-secondary small">@request.AgeLabel</div>
+                        </td>
+                        @if (Model.CanManage)
+                        {
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                    @if (request.Status == ServiceRequestStatus.Open)
+                                    {
+                                        <form asp-area="Admin" asp-controller="ServiceRequests" asp-action="Acknowledge" asp-route-id="@request.Id" method="post">
+                                            <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                                <partial name="_Icon" model="@("eye")" />
+                                                Acknowledge
+                                            </button>
+                                        </form>
+                                    }
+                                    <form asp-area="Admin" asp-controller="ServiceRequests" asp-action="Resolve" asp-route-id="@request.Id" method="post">
+                                        <button class="btn btn-sm btn-outline-success" type="submit">
+                                            <partial name="_Icon" model="@("circle-check")" />
+                                            Resolve
+                                        </button>
+                                    </form>
+                                    <form asp-area="Admin" asp-controller="ServiceRequests" asp-action="Cancel" asp-route-id="@request.Id" method="post" onsubmit="return confirm('Cancel this request?');">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <partial name="_Icon" model="@("ban")" />
+                                            Cancel
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (Model.OpenRequests.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(Model.CanManage ? 6 : 5)" class="text-center text-secondary py-4">No open service requests. Guests can raise one from their table QR.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card tt-card">
+    <div class="card-header">
+        <h2 class="card-title">Recently closed</h2>
+        <span class="card-subtitle">Resolved and cancelled requests</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Table</th>
+                    <th>Status</th>
+                    <th>Raised</th>
+                    <th>Closed by</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model.RecentRequests)
+                {
+                    <tr>
+                        <td><strong>@request.TypeLabel</strong></td>
+                        <td>@(string.IsNullOrWhiteSpace(request.TableLabel) ? "—" : request.TableLabel)</td>
+                        <td><span class="badge @request.StatusTone">@request.StatusLabel</span></td>
+                        <td>
+                            <div>@request.CreatedLocal</div>
+                            <div class="text-secondary small">@request.AgeLabel</div>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(request.ResolvedBy))
+                            {
+                                <span>@request.ResolvedBy</span>
+                                <div class="text-secondary small">@request.ResolvedLocal</div>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.RecentRequests.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">No closed service requests yet.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

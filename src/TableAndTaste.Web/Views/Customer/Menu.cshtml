@@ -1,0 +1,243 @@
+@model TableAndTaste.Web.Models.Customer.CustomerMenuViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Menu";
+    var currency = Model.Currency;
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.BrandName - Table @Model.TableLabel</title>
+    <link rel="stylesheet" href="~/css/customer-menu.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="cm-shell">
+        <header class="cm-top">
+            <div>
+                <p class="cm-eyebrow">@Model.BrandName</p>
+                <h1>@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "Menu" : $"Table {Model.TableLabel}")</h1>
+                <p class="cm-sub">@Model.BranchName @(!string.IsNullOrWhiteSpace(Model.Zone) ? $"· {Model.Zone}" : "")</p>
+            </div>
+            <div class="cm-badge-group">
+                @if (Model.OpenOrderNumber is not null)
+                {
+                    <a class="cm-badge cm-badge-link" href="@Url.Action("TrackOrder", "Customer", new { table = Model.Token, orderId = Model.OpenOrderId })">Order #@Model.OpenOrderNumber</a>
+                }
+                <span class="cm-badge">Scan &amp; order</span>
+            </div>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <div class="cm-alert cm-alert-error">@Model.Error</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Message))
+        {
+            <div class="cm-alert cm-alert-ok">@Model.Message</div>
+        }
+
+        @if (string.IsNullOrWhiteSpace(Model.Token) || Model.Categories.Count == 0)
+        {
+            <div class="cm-empty">
+                <h2>Menu unavailable</h2>
+                <p>@(string.IsNullOrWhiteSpace(Model.Error) ? "No items are available right now. Please ask staff for help." : "Please ask staff for assistance.")</p>
+            </div>
+        }
+        else
+        {
+            <form asp-controller="Customer" asp-action="PlaceOrder" method="post" id="orderForm" class="cm-layout">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Token" value="@Model.Token" />
+                <div id="orderLines"></div>
+
+                <main class="cm-menu">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <section class="cm-category">
+                            <div class="cm-category-head">
+                                <h2>@category.Name</h2>
+                                @if (!string.IsNullOrWhiteSpace(category.Description))
+                                {
+                                    <p>@category.Description</p>
+                                }
+                            </div>
+                            <div class="cm-items">
+                                @foreach (var item in category.Items)
+                                {
+                                    <article class="cm-item" data-item-id="@item.Id" data-name="@item.Name" data-price="@item.Price">
+                                        <div class="cm-item-media">
+                                            @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                            {
+                                                <img src="@item.ImagePath" alt="@item.Name" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <div class="cm-item-placeholder">@item.Name.Substring(0, Math.Min(1, item.Name.Length))</div>
+                                            }
+                                        </div>
+                                        <div class="cm-item-body">
+                                            <div class="cm-item-top">
+                                                <h3>@item.Name</h3>
+                                                <span class="cm-price">@currency @item.Price.ToString("N0")</span>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            {
+                                                <p class="cm-desc">@item.Description</p>
+                                            }
+                                            @if (item.IsVegetarian)
+                                            {
+                                                <div class="cm-tags">
+                                                    <span class="cm-tag">Veg</span>
+                                                </div>
+                                            }
+
+                                            @if (item.ModifierGroups.Count > 0)
+                                            {
+                                                <details class="cm-mods">
+                                                    <summary>Options</summary>
+                                                    @foreach (var group in item.ModifierGroups)
+                                                    {
+                                                        var inputType = group.MaxSelect == 1 ? "radio" : "checkbox";
+                                                        var inputName = $"opt-{item.Id}-{group.Id}";
+                                                        <div class="cm-mod-group" data-group-id="@group.Id" data-min="@group.MinSelect" data-max="@group.MaxSelect" data-required="@group.IsRequired.ToString().ToLowerInvariant()">
+                                                            <div class="cm-mod-head">
+                                                                <span class="cm-mod-name">@group.Name</span>
+                                                                <span class="cm-mod-rule">@(group.MaxSelect == 1 ? "Choose 1" : (group.MaxSelect > 0 ? $"Up to {group.MaxSelect}" : "Choose any"))@(group.IsRequired ? " · required" : "")</span>
+                                                            </div>
+                                                            @foreach (var option in group.Options)
+                                                            {
+                                                                <label class="cm-mod-option">
+                                                                    <input type="@inputType" name="@inputName" value="@option.Id" data-name="@option.Name" data-delta="@option.PriceDelta" @(option.IsDefault ? "checked" : "") />
+                                                                    <span>@option.Name</span>
+                                                                    @if (option.PriceDelta != 0)
+                                                                    {
+                                                                        <span class="cm-mod-delta">+ @currency @option.PriceDelta.ToString("N0")</span>
+                                                                    }
+                                                                </label>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </details>
+                                            }
+
+                                            <div class="cm-item-actions">
+                                                <label class="cm-qty">Qty
+                                                    <input type="number" min="1" max="20" value="1" class="cm-qty-input" />
+                                                </label>
+                                                <button type="button" class="cm-add" data-add>Add to order</button>
+                                            </div>
+                                        </div>
+                                    </article>
+                                }
+                            </div>
+                        </section>
+                    }
+                </main>
+
+                <aside class="cm-cart">
+                    <div class="cm-cart-card">
+                        <h2>Your order</h2>
+                        <p class="cm-cart-note">Items go to staff for this table. Payment is handled at the counter.</p>
+                        <div id="cartEmpty" class="cm-cart-empty">No items yet.</div>
+                        <div id="cartList" class="cm-cart-list"></div>
+                        <div class="cm-total-row">
+                            <span>Total</span>
+                            <strong id="cartTotal">@currency 0</strong>
+                        </div>
+
+                        <label class="cm-field">Name (optional)
+                            <input type="text" name="GuestName" maxlength="200" placeholder="Your name" />
+                        </label>
+                        <label class="cm-field">Note for kitchen (optional)
+                            <textarea name="Notes" maxlength="500" rows="2" placeholder="Allergies or requests"></textarea>
+                        </label>
+
+                        <button type="submit" class="cm-place" id="placeOrderBtn" disabled>Place order</button>
+                        <p class="cm-safe">Secure table link · no payment collected here.</p>
+                    </div>
+
+                    <div class="cm-cart-card cm-service">
+                        <h3>Need help?</h3>
+                        <div class="cm-service-actions">
+                            <button type="submit" class="cm-service-btn" formaction="@Url.Action("RequestService", "Customer")" name="Type" value="CallWaiter">Call waiter</button>
+                            <button type="submit" class="cm-service-btn" formaction="@Url.Action("RequestService", "Customer")" name="Type" value="RequestBill">Request bill</button>
+                            <button type="submit" class="cm-service-btn" formaction="@Url.Action("RequestService", "Customer")" name="Type" value="Water">Water</button>
+                        </div>
+                    </div>
+                </aside>
+            </form>
+        }
+    </div>
+
+    <script>
+    (() => {
+        const currency = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(currency));
+        const cart = [];
+        const list = document.getElementById('cartList');
+        const empty = document.getElementById('cartEmpty');
+        const totalEl = document.getElementById('cartTotal');
+        const placeBtn = document.getElementById('placeOrderBtn');
+        const lines = document.getElementById('orderLines');
+        const fmt = (n) => currency + ' ' + Number(n).toLocaleString('en-NP');
+
+        function render() {
+            if (!list) return;
+            list.innerHTML = '';
+            lines.innerHTML = '';
+            let total = 0;
+            cart.forEach((line, idx) => {
+                const lineTotal = (line.price + line.modDelta) * line.qty;
+                total += lineTotal;
+                const row = document.createElement('div');
+                row.className = 'cm-cart-line';
+                const mods = line.mods.length ? `<div class="cm-cart-mods">${line.mods.map(m=>m.name).join(', ')}</div>` : '';
+                row.innerHTML = `<div><div class="cm-cart-name">${line.qty} × ${line.name}</div>${mods}</div>
+                    <div class="cm-cart-right"><span>${fmt(lineTotal)}</span><button type="button" class="cm-remove" data-remove="${idx}" aria-label="Remove">×</button></div>`;
+                list.appendChild(row);
+
+                addHidden(lines, `Items[${idx}].MenuItemId`, line.id);
+                addHidden(lines, `Items[${idx}].Quantity`, line.qty);
+                line.mods.forEach((m, mi) => addHidden(lines, `Items[${idx}].SelectedOptionIds[${mi}]`, m.id));
+            });
+            empty.style.display = cart.length ? 'none' : 'block';
+            totalEl.textContent = fmt(total);
+            placeBtn.disabled = cart.length === 0;
+        }
+
+        function addHidden(container, name, value) {
+            const i = document.createElement('input');
+            i.type = 'hidden'; i.name = name; i.value = value; container.appendChild(i);
+        }
+
+        document.addEventListener('click', (e) => {
+            const add = e.target.closest('[data-add]');
+            if (add) {
+                const card = add.closest('.cm-item');
+                const qty = Math.max(1, Math.min(20, parseInt(card.querySelector('.cm-qty-input').value || '1', 10)));
+                const mods = [];
+                let modDelta = 0;
+                let valid = true;
+                card.querySelectorAll('.cm-mod-group').forEach(g => {
+                    const min = parseInt(g.dataset.min||'0',10); const max = parseInt(g.dataset.max||'0',10);
+                    const checked = Array.from(g.querySelectorAll('input:checked'));
+                    if (checked.length < min || (max > 0 && checked.length > max)) {
+                        valid = false; g.classList.add('cm-mod-error'); } else { g.classList.remove('cm-mod-error'); }
+                    checked.forEach(c => { mods.push({id:c.value, name:c.dataset.name}); modDelta += parseFloat(c.dataset.delta||'0'); });
+                });
+                if (!valid) { add.textContent = 'Select required options'; setTimeout(()=>add.textContent='Add to order', 1400); return; }
+                cart.push({ id: card.dataset.itemId, name: card.dataset.name, price: parseFloat(card.dataset.price||'0'), qty, mods, modDelta });
+                card.querySelector('.cm-qty-input').value = 1;
+                render();
+                if (window.innerWidth < 900) document.querySelector('.cm-cart').scrollIntoView({behavior:'smooth'});
+            }
+            const rem = e.target.closest('[data-remove]');
+            if (rem) { cart.splice(parseInt(rem.dataset.remove,10), 1); render(); }
+        });
+
+        render();
+    })();
+    </script>
+</body>
+</html>

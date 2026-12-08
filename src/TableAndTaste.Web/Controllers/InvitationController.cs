@@ -136,7 +136,7 @@ public class InvitationController : Controller
             nameof(StaffInvitation),
             invitation.Id.ToString(),
             organizationId: invitation.OrganizationId,
-            detailsJson: $"{{\"userId\":\"{user.Id}\",\"role\":\"{role.Name}\"}}",
+            detailsJson: AuditDetails.Serialize(new { userId = user.Id, role = role.Name }),
             cancellationToken: cancellationToken);
 
         await _signInManager.SignInAsync(user, isPersistent: false);

@@ -1,0 +1,46 @@
+@model TableQrViewModel
+@{
+    ViewData["Title"] = $"QR for {Model.Label}";
+}
+
+<div class="tt-page-head no-print">
+    <div>
+        <span class="tt-eyebrow mb-2">Floor</span>
+        <h1>QR card for @Model.Label</h1>
+        <p>Print this card and place it on the table. Guests scan the code to open the ordering menu.</p>
+    </div>
+    <div class="tt-page-actions">
+        <button class="tt-btn tt-btn-primary" type="button" onclick="window.print()">
+            <partial name="_Icon" model="@("printer")" />
+            Print card
+        </button>
+        <a class="tt-btn" asp-area="Admin" asp-controller="Tables" asp-action="Index">Back to tables</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-danger no-print" role="alert">@Model.Error</div>
+}
+
+<div class="tt-qr-card">
+    <div class="tt-qr-card-head">
+        <span class="public-brand-mark" aria-hidden="true">T&amp;T</span>
+        <div>
+            <strong>Table &amp; Taste</strong>
+            <span>Birtamode · Jhapa</span>
+        </div>
+    </div>
+
+    <img class="tt-qr-image" src="@Url.Action("QrImage", "Tables", new { area = "Admin", id = Model.Id })" alt="QR code for @Model.Label" />
+
+    <div class="tt-qr-card-foot">
+        <span class="tt-qr-table">@Model.Label</span>
+        <span>@Model.Zone · @Model.Seats seats</span>
+        <span class="tt-qr-hint">Scan to view the menu and order</span>
+    </div>
+</div>
+
+<p class="text-secondary small mt-3 no-print">
+    The QR points to <code>@Model.PublicUrl</code>. Keep this link private to the table; regenerate the QR if it is ever shared publicly.
+</p>

@@ -1,0 +1,192 @@
+@model MenuIndexViewModel
+@{
+    ViewData["Title"] = "Menu";
+}
+
+@if (TempData["MenuSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+@if (TempData["MenuError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Kitchen</span>
+        <h1>Menu &amp; availability</h1>
+        <p>Manage dishes, prices, and what the kitchen can serve right now. Featured items appear on the public home page.</p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("tools-kitchen-2")" />
+            <strong>@Model.ItemCount</strong> items ·
+            <strong>@Model.FeaturedCount</strong> featured ·
+            <strong>@Model.UnavailableCount</strong> unavailable
+        </p>
+    </div>
+    @if (Model.CanManage)
+    {
+        <div class="tt-page-actions">
+            <a class="tt-btn tt-btn-primary" asp-area="Admin" asp-controller="Menu" asp-action="Edit">
+                <partial name="_Icon" model="@("plus")" />
+                Add item
+            </a>
+        </div>
+    }
+</div>
+
+@if (Model.Categories.Count == 0)
+{
+    <div class="card tt-card">
+        <div class="card-body text-center py-5">
+            <h2 class="card-title mb-2">The menu is empty</h2>
+            <p class="text-secondary mb-0">Add a category and your first dish, or import the owner-approved master data.</p>
+        </div>
+    </div>
+}
+else
+{
+    foreach (var category in Model.Categories)
+    {
+        <div class="card tt-card mb-3">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title mb-1">
+                        @category.Name
+                        @if (!category.IsActive)
+                        {
+                            <span class="badge bg-secondary-lt ms-1">Hidden</span>
+                        }
+                    </h2>
+                    @if (!string.IsNullOrWhiteSpace(category.Description))
+                    {
+                        <span class="card-subtitle">@category.Description</span>
+                    }
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-secondary-lt">@category.Items.Count item(s)</span>
+                    @if (Model.CanManage)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Menu" asp-action="EditCategory" asp-route-id="@category.Id">Edit category</a>
+                        <form asp-area="Admin" asp-controller="Menu" asp-action="ToggleCategoryActive" asp-route-id="@category.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">@(category.IsActive ? "Hide" : "Show")</button>
+                        </form>
+                    }
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table tt-table table-vcenter">
+                    <thead>
+                        <tr>
+                            <th>Dish</th>
+                            <th>SKU</th>
+                            <th class="text-end">Price</th>
+                            <th>Status</th>
+                            @if (Model.CanManage)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in category.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                        {
+                                            <img class="tt-menu-thumb" src="@item.ImagePath" alt="" loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <span class="tt-menu-thumb tt-menu-thumb-empty" aria-hidden="true">
+                                                <partial name="_Icon" model="@("tools-kitchen-2")" />
+                                            </span>
+                                        }
+                                        <div class="d-flex flex-column">
+                                            <strong>
+                                                @item.Name
+                                                @if (item.IsVegetarian)
+                                                {
+                                                    <span class="badge bg-green-lt ms-1">Veg</span>
+                                                }
+                                                @if (item.IsFeatured)
+                                                {
+                                                    <span class="badge bg-yellow-lt ms-1">Featured</span>
+                                                }
+                                            </strong>
+                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            {
+                                                <span class="text-secondary small">@item.Description</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-secondary">@item.Sku</td>
+                                <td class="text-end">Rs. @item.Price.ToString("0.##")</td>
+                                <td>
+                                    @if (!item.IsActive)
+                                    {
+                                        <span class="badge bg-secondary-lt">Inactive</span>
+                                    }
+                                    else if (item.IsAvailable)
+                                    {
+                                        <span class="badge bg-success-lt">Available</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-lt">Sold out</span>
+                                    }
+                                </td>
+                                @if (Model.CanManage)
+                                {
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Menu" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                            <form asp-area="Admin" asp-controller="Menu" asp-action="ToggleAvailability" asp-route-id="@item.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">@(item.IsAvailable ? "Mark sold out" : "Mark available")</button>
+                                            </form>
+                                            <form asp-area="Admin" asp-controller="Menu" asp-action="ToggleFeatured" asp-route-id="@item.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">@(item.IsFeatured ? "Unfeature" : "Feature")</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+
+@if (Model.CanManage)
+{
+    <div class="card tt-card">
+        <div class="card-header">
+            <h2 class="card-title">Add a category</h2>
+            <span class="card-subtitle">Categories group dishes on the menu and ordering screens.</span>
+        </div>
+        <div class="card-body">
+            <form asp-area="Admin" asp-controller="Menu" asp-action="CreateCategory" method="post" class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="category-name">Name</label>
+                    <input class="form-control" id="category-name" name="Name" maxlength="120" required />
+                </div>
+                <div class="col-12 col-md-5">
+                    <label class="form-label" for="category-description">Description</label>
+                    <input class="form-control" id="category-description" name="Description" maxlength="600" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <button class="tt-btn tt-btn-primary w-100" type="submit">
+                        <partial name="_Icon" model="@("plus")" />
+                        Add category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

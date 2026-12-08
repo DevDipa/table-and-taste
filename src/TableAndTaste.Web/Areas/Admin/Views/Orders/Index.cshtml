@@ -1,0 +1,180 @@
+@model OrderIndexViewModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+@if (TempData["OrderSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+@if (TempData["OrderError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Service</span>
+        <h1>Orders</h1>
+        <p>Open an order, add dishes, and move it through the kitchen and floor.</p>
+        <p class="tt-head-support">
+            <partial name="_Icon" model="@("shopping-bag")" />
+            <strong>@Model.TodayCount</strong> today ·
+            <strong>@Model.OpenCount</strong> open ·
+            <strong>@Model.KitchenQueueCount</strong> items in the kitchen queue
+        </p>
+    </div>
+    <div class="tt-page-actions">
+        @if (Model.CanViewServiceRequests)
+        {
+            <a class="tt-btn" asp-area="Admin" asp-controller="ServiceRequests" asp-action="Index">
+                <partial name="_Icon" model="@("bell")" />
+                Service requests
+            </a>
+        }
+        @if (Model.CanViewKitchen)
+        {
+            <a class="tt-btn" asp-area="Admin" asp-controller="Kitchen" asp-action="Index">
+                <partial name="_Icon" model="@("chef-hat")" />
+                Kitchen board
+            </a>
+        }
+        @if (Model.CanCreate)
+        {
+            <a class="tt-btn tt-btn-primary" asp-area="Admin" asp-controller="Orders" asp-action="Create">
+                <partial name="_Icon" model="@("plus")" />
+                New order
+            </a>
+        }
+    </div>
+</div>
+
+<div class="card tt-card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">Open orders</h2>
+        <span class="card-subtitle">@Model.BranchName · @Model.OpenCount active</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Where</th>
+                    <th>Status</th>
+                    <th class="text-end">Items</th>
+                    <th class="text-end">Total</th>
+                    <th>Opened</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.ActiveOrders)
+                {
+                    <tr>
+                        <td>
+                            <strong>#@order.OrderNumber</strong>
+                            <div class="text-secondary small">@order.TypeLabel</div>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(order.TableLabel))
+                            {
+                                <span class="badge bg-secondary-lt">@order.TableLabel</span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">Takeaway</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(order.GuestName))
+                            {
+                                <div class="text-secondary small">@order.GuestName</div>
+                            }
+                        </td>
+                        <td><span class="badge @order.StatusTone">@order.StatusLabel</span></td>
+                        <td class="text-end">@order.ItemCount</td>
+                        <td class="text-end">Rs. @order.Total.ToString("N2")</td>
+                        <td>
+                            <div>@order.CreatedLocal</div>
+                            <div class="text-secondary small">@order.CreatedRelative</div>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">Open</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.ActiveOrders.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-4">
+                            No open orders right now.
+                            @if (Model.CanCreate)
+                            {
+                                <a asp-area="Admin" asp-controller="Orders" asp-action="Create">Open the first order</a>
+                                <span>when a guest arrives.</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card tt-card">
+    <div class="card-header">
+        <h2 class="card-title">Recently closed</h2>
+        <span class="card-subtitle">Completed and cancelled orders</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Where</th>
+                    <th>Status</th>
+                    <th class="text-end">Items</th>
+                    <th class="text-end">Total</th>
+                    <th>Opened</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.RecentOrders)
+                {
+                    <tr>
+                        <td>
+                            <strong>#@order.OrderNumber</strong>
+                            <div class="text-secondary small">@order.TypeLabel</div>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(order.TableLabel))
+                            {
+                                <span class="badge bg-secondary-lt">@order.TableLabel</span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">Takeaway</span>
+                            }
+                        </td>
+                        <td><span class="badge @order.StatusTone">@order.StatusLabel</span></td>
+                        <td class="text-end">@order.ItemCount</td>
+                        <td class="text-end">Rs. @order.Total.ToString("N2")</td>
+                        <td>
+                            <div>@order.CreatedLocal</div>
+                            <div class="text-secondary small">@order.CreatedRelative</div>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">View</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.RecentOrders.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-4">No closed orders yet.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

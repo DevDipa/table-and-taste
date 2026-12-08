@@ -1,0 +1,184 @@
+@model TableAndTaste.Web.Models.Customer.CustomerOrderStatusViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Your order";
+    var currency = Model.Currency;
+    var steps = new (string Key, string Label)[]
+    {
+        ("placed", "Placed"),
+        ("sent", "Sent to kitchen"),
+        ("preparing", "Preparing"),
+        ("ready", "Ready"),
+        ("served", "Served")
+    };
+    var progress = Model.StatusKey switch
+    {
+        "open" => 0,
+        "senttokitchen" => 1,
+        "inprogress" => 2,
+        "ready" => 3,
+        "served" => 4,
+        "completed" => 4,
+        _ => 0
+    };
+    var cancelled = Model.StatusKey == "cancelled";
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.BrandName - @(Model.OrderNumber is null ? "Your order" : $"Order #{Model.OrderNumber}")</title>
+    <link rel="stylesheet" href="~/css/customer-menu.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="cm-shell">
+        <header class="cm-top">
+            <div>
+                <p class="cm-eyebrow">@Model.BrandName</p>
+                <h1>@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "Your order" : $"Table {Model.TableLabel}")</h1>
+                <p class="cm-sub">@Model.BranchName @(!string.IsNullOrWhiteSpace(Model.Zone) ? $"· {Model.Zone}" : "")</p>
+            </div>
+            <div class="cm-badge">Order status</div>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Message))
+        {
+            <div class="cm-alert cm-alert-ok">@Model.Message</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Error) || string.IsNullOrWhiteSpace(Model.Token))
+        {
+            <div class="cm-empty">
+                <h2>Order unavailable</h2>
+                <p>@(string.IsNullOrWhiteSpace(Model.Error) ? "Please scan the table QR code again or ask staff for help." : Model.Error)</p>
+            </div>
+        }
+        else
+        {
+            @if (Model.HasOrder)
+            {
+                <section class="cm-status-card">
+                    <div class="cm-status-head">
+                        <div>
+                            <p class="cm-status-kicker">Order</p>
+                            <h2 class="cm-status-num">#@Model.OrderNumber</h2>
+                            <p class="cm-status-meta">
+                                @(string.IsNullOrWhiteSpace(Model.GuestName) ? "Guest" : Model.GuestName)
+                                @if (!string.IsNullOrWhiteSpace(Model.PlacedLocal))
+                                {
+                                    <span>· placed @Model.PlacedLocal</span>
+                                }
+                            </p>
+                        </div>
+                        <span class="cm-status-pill cm-st-@Model.StatusKey">@Model.StatusLabel</span>
+                    </div>
+
+                    <div class="cm-kitchen-note @(Model.SentToKitchen ? "ok" : "waiting")">
+                        @if (Model.SentToKitchen)
+                        {
+                            <span>Kitchen received this order@(string.IsNullOrWhiteSpace(Model.SentToKitchenLocal) ? "" : $" at {Model.SentToKitchenLocal}").</span>
+                        }
+                        else
+                        {
+                            <span>Waiting for staff to send this order to the kitchen.</span>
+                        }
+                    </div>
+
+                    @if (cancelled)
+                    {
+                        <div class="cm-alert cm-alert-error">This order was cancelled. Please ask staff if you need help.</div>
+                    }
+                    else
+                    {
+                        <div class="cm-timeline">
+                            @for (var i = 0; i < steps.Length; i++)
+                            {
+                                var done = i <= progress;
+                                <div class="cm-step @(done ? "done" : "") @(i == progress ? "current" : "")">
+                                    <span class="cm-step-dot"></span>
+                                    <span class="cm-step-label">@steps[i].Label</span>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="cm-order-list">
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="cm-order-line">
+                                <div class="cm-order-line-main">
+                                    <div class="cm-order-line-name">@item.Quantity × @item.Name</div>
+                                    @if (item.Modifiers.Count > 0)
+                                    {
+                                        <div class="cm-order-mods">@string.Join(", ", item.Modifiers)</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                    {
+                                        <div class="cm-order-mods">Note: @item.Notes</div>
+                                    }
+                                </div>
+                                <div class="cm-order-line-side">
+                                    <span class="cm-order-line-total">@currency @item.LineTotal.ToString("N0")</span>
+                                    <span class="cm-chip cm-st-@item.StatusKey">@item.StatusLabel</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="cm-total-row">
+                        <span>Total</span>
+                        <strong>@currency @Model.Total.ToString("N0")</strong>
+                    </div>
+                </section>
+            }
+            else
+            {
+                <div class="cm-empty">
+                    <h2>No active order</h2>
+                    <p>Your table does not have an order yet. Browse the menu to place one.</p>
+                </div>
+            }
+
+            @if (Model.ServiceRequests.Count > 0)
+            {
+                <section class="cm-status-card">
+                    <h2 class="cm-section-title">Service requests</h2>
+                    <div class="cm-service-list">
+                        @foreach (var request in Model.ServiceRequests)
+                        {
+                            <div class="cm-service-row">
+                                <div>
+                                    <div class="cm-service-type">@request.TypeLabel</div>
+                                    <div class="cm-service-time">@request.CreatedLocal</div>
+                                </div>
+                                <span class="cm-chip cm-st-@request.StatusKey">@request.StatusLabel</span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            <div class="cm-status-actions">
+                <a class="cm-btn" href="@Url.Action("Menu", "Customer", new { table = Model.Token })">Order more</a>
+                @if (Model.HasOrder)
+                {
+                    <a class="cm-btn-ghost" href="@Url.Action("TrackOrder", "Customer", new { table = Model.Token, orderId = Model.OrderId })">Refresh status</a>
+                }
+                else
+                {
+                    <a class="cm-btn-ghost" href="@Url.Action("TrackOrder", "Customer", new { table = Model.Token })">Refresh status</a>
+                }
+            </div>
+            <p class="cm-safe">Status updates automatically. Payment is handled at the counter.</p>
+        }
+    </div>
+
+    @if (Model.HasOrder && !cancelled)
+    {
+        <script>
+        window.setTimeout(function () { window.location.reload(); }, 30000);
+        </script>
+    }
+</body>
+</html>

@@ -31,6 +31,21 @@ public class ApplicationUserClaimsPrincipalFactory
             AppClaimTypes.OrganizationId,
             user.OrganizationId?.ToString() ?? string.Empty));
 
+        if (user.MustChangePassword)
+        {
+            identity.AddClaim(new Claim(AppClaimTypes.MustChangePassword, "true"));
+        }
+
+        var branchIds = await _dbContext.UserBranchAssignments
+            .Where(assignment => assignment.UserId == user.Id)
+            .Select(assignment => assignment.BranchId)
+            .ToListAsync();
+
+        foreach (var branchId in branchIds)
+        {
+            identity.AddClaim(new Claim(AppClaimTypes.BranchId, branchId.ToString()));
+        }
+
         var permissionKeys = await (
             from rolePermission in _dbContext.RolePermissions
             join userRole in _dbContext.UserRoles on rolePermission.RoleId equals userRole.RoleId
