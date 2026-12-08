@@ -28,3 +28,7 @@ coverage/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Uploaded menu images (runtime)
+src/TableAndTaste.Web/wwwroot/images/menu/*
+!src/TableAndTaste.Web/wwwroot/images/menu/.gitkeep
