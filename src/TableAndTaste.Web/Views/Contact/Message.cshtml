@@ -1,0 +1,47 @@
+﻿@model ContactInquiryInput
+@{
+    ViewData["Title"] = "Contact us";
+}
+
+<section class="tt-section">
+  <div class="container-xl" style="max-width: 760px;">
+    <span class="tt-eyebrow">Get in touch</span>
+    <h1 class="tt-heading mb-3">Send us a message.</h1>
+    <p class="tt-lead mb-4">Questions about private dining, the menu, or your visit? Send a note and we will reply by email.</p>
+
+    <form asp-action="Message" method="post" novalidate>
+      <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+      <div class="mb-3">
+        <label class="form-label" asp-for="Name"></label>
+        <input class="form-control" asp-for="Name" autocomplete="name" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" asp-for="Email"></label>
+          <input class="form-control" asp-for="Email" type="email" autocomplete="email" />
+          <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" asp-for="Phone"></label>
+          <input class="form-control" asp-for="Phone" type="tel" autocomplete="tel" />
+          <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" asp-for="Message"></label>
+        <textarea class="form-control" asp-for="Message" rows="6"></textarea>
+        <span asp-validation-for="Message" class="text-danger small"></span>
+      </div>
+      <div class="visually-hidden-focusable" aria-hidden="true">
+        <label asp-for="Website">Leave this blank</label>
+        <input asp-for="Website" tabindex="-1" autocomplete="off" />
+      </div>
+      <button class="btn-tt-primary" type="submit">Send message</button>
+    </form>
+  </div>
+</section>
+
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+}

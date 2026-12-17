@@ -22,13 +22,15 @@ public class HomeController : Controller
             .OrderBy(candidate => candidate.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
-        var model = new HomePageViewModel();
+        var model = new HomePageViewModel
+        {
+            ContactEmail = "tableandtaste.local@gmail.com",
+            ContactPhone = "9749211035"
+        };
 
         if (organization is not null)
         {
             model.BrandName = organization.BrandName ?? "Table & Taste";
-            model.ContactEmail = organization.Email;
-            model.ContactPhone = organization.Phone;
             model.Address = organization.Address;
 
             model.FeaturedItems = await _dbContext.MenuItems
