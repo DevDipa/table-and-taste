@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TableAndTaste.Web.Authorization;
 using TableAndTaste.Web.Data;
 using TableAndTaste.Web.Filters;
@@ -115,9 +116,28 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+
+    options.AddPolicy("contact", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: $"contact:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
 });
 
-builder.Services.AddScoped<IEmailSender, FileEmailSender>();
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+builder.Services.AddScoped<FileEmailSender>();
+builder.Services.AddScoped<SmtpEmailSender>();
+builder.Services.AddScoped<IEmailSender>(sp =>
+{
+    var options = sp.GetRequiredService<IOptions<EmailOptions>>().Value;
+    return string.Equals(options.Provider, "Smtp", StringComparison.OrdinalIgnoreCase)
+        ? sp.GetRequiredService<SmtpEmailSender>()
+        : sp.GetRequiredService<FileEmailSender>();
+});
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<BranchScopeService>();
 builder.Services.AddScoped<CurrentRestaurant>();

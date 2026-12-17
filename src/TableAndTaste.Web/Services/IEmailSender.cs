@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Services;
+﻿namespace TableAndTaste.Web.Services;
 
 public interface IEmailSender
 {
@@ -7,4 +7,6 @@ public interface IEmailSender
         string subject,
         string htmlBody,
         CancellationToken cancellationToken = default);
+
+    Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default);
 }

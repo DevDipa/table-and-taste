@@ -1,3 +1,17 @@
+@model HomePageViewModel
+@{
+    var contactEmail = string.IsNullOrWhiteSpace(Model.ContactEmail)
+        ? "tableandtaste.local@gmail.com"
+        : Model.ContactEmail;
+    var contactPhone = string.IsNullOrWhiteSpace(Model.ContactPhone)
+        ? "9749211035"
+        : Model.ContactPhone;
+    var contactPhoneDigits = new string(contactPhone.Where(char.IsDigit).ToArray());
+    var contactPhoneTel = contactPhoneDigits.StartsWith("977")
+        ? $"+{contactPhoneDigits}"
+        : $"+977{contactPhoneDigits}";
+}
+
 <section class="tt-section visit-section" id="visit">
     <div class="container-xl">
         <div class="visit-grid">
@@ -25,7 +39,7 @@
                         <span class="visit-detail-icon"><partial name="_Icon" model="@("phone")" /></span>
                         <div>
                             <h3>Get in touch</h3>
-                            <p><a href="tel:+97723000000">+977 23-000000</a><br /><a href="mailto:hello@tableandtaste.example">hello@tableandtaste.example</a></p>
+                            <p><a href="tel:@contactPhoneTel">@contactPhone</a><br /><a href="mailto:@contactEmail">@contactEmail</a></p>
                         </div>
                     </div>
                 </div>
@@ -33,18 +47,18 @@
 
             <div class="visit-card tt-reveal">
                 <h3>Reserve your table</h3>
-                <p>Online bookings are coming soon. Call or email us and we will find you the right table — family cabin, window seat, or a quiet corner.</p>
+                <p>Send a reservation request and we will find you the right table — family cabin, window seat, or a quiet corner.</p>
                 <ul class="visit-hours">
                     <li><span>Sunday – Thursday</span><strong>10am – 9pm</strong></li>
                     <li><span>Friday – Saturday</span><strong>10am – 10pm</strong></li>
                 </ul>
                 <div class="d-grid gap-2">
-                    <a class="btn-tt-primary" href="tel:+97723000000">
+                    <a class="btn-tt-primary" href="tel:@contactPhoneTel">
                         Call to book
                         <partial name="_Icon" model="@("phone")" />
                     </a>
-                    <a class="btn-tt-dark" href="mailto:hello@tableandtaste.example?subject=Table%20reservation">
-                        Email us
+                    <a class="btn-tt-dark" asp-area="" asp-controller="Contact" asp-action="Reserve">
+                        Request a table
                         <partial name="_Icon" model="@("mail")" />
                     </a>
                 </div>
