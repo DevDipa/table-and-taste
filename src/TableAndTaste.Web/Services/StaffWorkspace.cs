@@ -24,7 +24,7 @@ public sealed class StaffWorkspace
             return null;
         }
 
-        var branch = await _restaurant.GetDefaultBranchAsync(organization.Id, cancellationToken);
+        var branch = await _restaurant.GetActiveBranchAsync(user, organization.Id, cancellationToken);
         if (branch is null || !_branchScope.CanAccessBranch(user, branch.Id))
         {
             return null;

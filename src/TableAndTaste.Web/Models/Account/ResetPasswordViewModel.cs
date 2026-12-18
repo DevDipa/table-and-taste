@@ -12,7 +12,8 @@ public class ResetPasswordViewModel
     public string Token { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Enter a new password.")]
-    [StringLength(100, MinimumLength = 12, ErrorMessage = "Use at least 12 characters.")]
+    [RegularExpression(@"^.{6,}$", ErrorMessage = "Use at least 6 characters.")]
+    [StringLength(100, ErrorMessage = "Use no more than 100 characters.")]
     [DataType(DataType.Password)]
     [Display(Name = "New password")]
     public string Password { get; set; } = string.Empty;

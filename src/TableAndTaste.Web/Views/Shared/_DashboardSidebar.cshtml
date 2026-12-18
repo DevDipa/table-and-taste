@@ -1,4 +1,5 @@
 @inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+@inject TableAndTaste.Web.Services.CurrentRestaurant Restaurant
 @{
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var canViewStaff = isAuthenticated &&
@@ -23,6 +24,13 @@
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
             ? "page"
             : null;
+
+    string? activeBranchName = null;
+    var organizationId = await Restaurant.ResolveOrganizationIdAsync(User);
+    if (organizationId is not null)
+    {
+        activeBranchName = (await Restaurant.GetActiveBranchAsync(User, organizationId.Value))?.Name;
+    }
 }
 <aside class="navbar navbar-vertical navbar-expand-lg tt-sidebar" data-bs-theme="dark" aria-label="Staff navigation">
     <div class="container-fluid">
@@ -30,7 +38,7 @@
             <span class="tt-sidebar-mark" aria-hidden="true">T&amp;T</span>
             <span class="tt-sidebar-brand-copy">
                 <span class="tt-sidebar-brand-name">Table &amp; Taste</span>
-                <span class="tt-sidebar-brand-tag">Staff desk · Birtamode</span>
+                <span class="tt-sidebar-brand-tag">Staff desk · @(activeBranchName ?? "Birtamode")</span>
             </span>
         </a>
 

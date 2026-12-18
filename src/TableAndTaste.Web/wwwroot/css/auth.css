@@ -287,6 +287,29 @@ body.auth-theme {
     color: var(--tt-white);
 }
 
+.auth-signout {
+    margin-top: 1.25rem;
+    text-align: center;
+}
+
+.auth-footnote-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tt-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auth-footnote-link:hover,
+.auth-footnote-link:focus-visible {
+    color: var(--tt-gold-deep);
+    text-decoration: underline;
+}
+
 .auth-demo-link {
     display: flex;
     align-items: center;
