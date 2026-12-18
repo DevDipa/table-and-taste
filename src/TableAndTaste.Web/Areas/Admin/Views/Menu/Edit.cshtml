@@ -64,7 +64,7 @@
                 <div class="col-12 col-md-6">
                     <label class="form-label" asp-for="ImageUpload"></label>
                     <input class="form-control" asp-for="ImageUpload" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" />
-                    <span class="form-hint">JPG/PNG/WEBP, up to 2 MB. Uploaded files are stored locally in <code>wwwroot/images/menu</code>.</span>
+                    <span class="form-hint">JPG/PNG/WEBP, up to 2 MB.</span>
                     <span asp-validation-for="ImageUpload" class="text-danger small"></span>
                     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
                     {
@@ -77,6 +77,7 @@
                         </div>
                     }
                 </div>
+             
                 <div class="col-12 col-md-6">
                     <label class="form-label" asp-for="ImagePath"></label>
                     <input class="form-control" asp-for="ImagePath" maxlength="400" placeholder="/images/dish-momo.jpg" />
@@ -84,33 +85,28 @@
                     <span asp-validation-for="ImagePath" class="text-danger small"></span>
                 </div>
             </div>
-
+            @*gotta remove cause I don't need tickboxes here
             <div class="row g-3 my-2">
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-4">
                     <label class="form-check">
                         <input class="form-check-input" asp-for="IsAvailable" />
                         <span class="form-check-label" asp-for="IsAvailable"></span>
                     </label>
                 </div>
-                <div class="col-12 col-md-3">
-                    <label class="form-check">
-                        <input class="form-check-input" asp-for="IsActive" />
-                        <span class="form-check-label" asp-for="IsActive"></span>
-                    </label>
-                </div>
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-4">
                     <label class="form-check">
                         <input class="form-check-input" asp-for="IsFeatured" />
                         <span class="form-check-label" asp-for="IsFeatured"></span>
                     </label>
                 </div>
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-4">
                     <label class="form-check">
                         <input class="form-check-input" asp-for="IsVegetarian" />
                         <span class="form-check-label" asp-for="IsVegetarian"></span>
                     </label>
                 </div>
             </div>
+            *@
 
             <hr class="my-4" />
             <div class="d-flex align-items-start justify-content-between gap-3 mb-3">

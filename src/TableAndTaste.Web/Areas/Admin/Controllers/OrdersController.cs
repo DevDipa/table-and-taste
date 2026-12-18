@@ -17,6 +17,7 @@ public class OrdersController : Controller
     private readonly ApplicationDbContext _dbContext;
     private readonly StaffWorkspace _workspace;
     private readonly IAuthorizationService _authorizationService;
+    private readonly TableStatusService _tableStatusService;
     private readonly AuditLogService _auditLog;
     private readonly ILogger<OrdersController> _logger;
 
@@ -24,12 +25,14 @@ public class OrdersController : Controller
         ApplicationDbContext dbContext,
         StaffWorkspace workspace,
         IAuthorizationService authorizationService,
+        TableStatusService tableStatusService,
         AuditLogService auditLog,
         ILogger<OrdersController> logger)
     {
         _dbContext = dbContext;
         _workspace = workspace;
         _authorizationService = authorizationService;
+        _tableStatusService = tableStatusService;
         _auditLog = auditLog;
         _logger = logger;
     }
@@ -194,9 +197,9 @@ public class OrdersController : Controller
 
         _dbContext.Orders.Add(order);
 
-        if (table is not null && table.Status != DiningTableStatus.Occupied)
+        if (table is not null)
         {
-            table.Status = DiningTableStatus.Occupied;
+            await _tableStatusService.MarkOccupiedAsync(table.Id, branch.Id, cancellationToken);
         }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -874,27 +877,10 @@ public class OrdersController : Controller
             return;
         }
 
-        var tableId = order.DiningTableId.Value;
-        var anotherActiveOrder = await _dbContext.Orders.AnyAsync(
-            candidate => candidate.DiningTableId == tableId &&
-                         candidate.Id != order.Id &&
-                         candidate.Status != OrderStatus.Completed &&
-                         candidate.Status != OrderStatus.Cancelled,
+        await _tableStatusService.ReleaseIfIdleAsync(
+            order.DiningTableId.Value,
+            order.Id,
             cancellationToken);
-
-        if (anotherActiveOrder)
-        {
-            return;
-        }
-
-        var table = await _dbContext.DiningTables.FirstOrDefaultAsync(
-            candidate => candidate.Id == tableId,
-            cancellationToken);
-
-        if (table is not null && table.Status == DiningTableStatus.Occupied)
-        {
-            table.Status = DiningTableStatus.Available;
-        }
     }
 
     private async Task PopulateTablesAsync(

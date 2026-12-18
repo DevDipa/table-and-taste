@@ -256,7 +256,6 @@ public class MenuController : Controller
         item.IsVegetarian = model.IsVegetarian;
         item.IsFeatured = model.IsFeatured;
         item.IsAvailable = model.IsAvailable;
-        item.IsActive = model.IsActive;
         item.SortOrder = model.SortOrder;
         item.UpdatedAtUtc = DateTime.UtcNow;
         ApplyModifierGroups(item, model.ModifierGroups);
@@ -434,7 +433,6 @@ public class MenuController : Controller
         category.Name = name;
         category.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
         category.SortOrder = model.SortOrder;
-        category.IsActive = model.IsActive;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 

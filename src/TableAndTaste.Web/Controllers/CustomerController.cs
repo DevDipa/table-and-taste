@@ -14,17 +14,20 @@ public class CustomerController : Controller
 {
     private readonly ApplicationDbContext _dbContext;
     private readonly TableQrService _qrService;
+    private readonly TableStatusService _tableStatusService;
     private readonly AuditLogService _auditLog;
     private readonly ILogger<CustomerController> _logger;
 
     public CustomerController(
         ApplicationDbContext dbContext,
         TableQrService qrService,
+        TableStatusService tableStatusService,
         AuditLogService auditLog,
         ILogger<CustomerController> logger)
     {
         _dbContext = dbContext;
         _qrService = qrService;
+        _tableStatusService = tableStatusService;
         _auditLog = auditLog;
         _logger = logger;
     }
@@ -177,10 +180,7 @@ public class CustomerController : Controller
             order.Items.Add(orderItem);
         }
 
-        if (table.Status != DiningTableStatus.Occupied && table.Status != DiningTableStatus.Inactive)
-        {
-            table.Status = DiningTableStatus.Occupied;
-        }
+        var statusResult = await _tableStatusService.MarkOccupiedAsync(table.Id, table.BranchId, cancellationToken);
 
         OrderWorkflow.RecalculateTotals(order);
         OrderWorkflow.RefreshStatus(order);
@@ -202,6 +202,24 @@ public class CustomerController : Controller
                 source = "qr"
             }),
             cancellationToken: cancellationToken);
+
+        if (statusResult.Changed)
+        {
+            await _auditLog.LogAsync(
+                HttpContext,
+                "floor.table.status",
+                nameof(DiningTable),
+                table.Id.ToString(),
+                organizationId: table.Branch.OrganizationId,
+                branchId: table.BranchId,
+                detailsJson: AuditDetails.Serialize(new
+                {
+                    table.Label,
+                    status = DiningTableStatus.Occupied.ToString(),
+                    source = "qr"
+                }),
+                cancellationToken: cancellationToken);
+        }
 
         TempData["CustomerMessage"] = createdNewOrder
             ? $"Order #{order.OrderNumber} placed. The kitchen will see it when staff sends it."

@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.DataProtection;
 using QRCoder;
 
@@ -44,6 +45,21 @@ public sealed class TableQrService
             : _publicBaseUrl;
 
         return $"{baseUrl}/Customer/Menu?table={Uri.EscapeDataString(token)}";
+    }
+
+    public bool UsesLoopbackBaseUrl(HttpRequest request)
+    {
+        var baseUrl = string.IsNullOrWhiteSpace(_publicBaseUrl)
+            ? $"{request.Scheme}://{request.Host}"
+            : _publicBaseUrl;
+
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri))
+        {
+            return false;
+        }
+
+        return string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase) ||
+               (IPAddress.TryParse(uri.Host, out var address) && IPAddress.IsLoopback(address));
     }
 
     public byte[] CreatePng(string content, int pixelsPerModule = 10)
