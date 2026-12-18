@@ -30,62 +30,84 @@ public sealed class ContactController : Controller
         return View(new ReservationInquiryInput());
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [EnableRateLimiting("contact")]
-    public async Task<IActionResult> Reserve(ReservationInquiryInput model, CancellationToken cancellationToken)
+    
+[HttpPost]
+[ValidateAntiForgeryToken]
+[EnableRateLimiting("contact")]
+public async Task<IActionResult> Reserve(
+    ReservationInquiryInput model,
+    CancellationToken cancellationToken)
+{
+    if (!ModelState.IsValid)
     {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        if (!string.IsNullOrWhiteSpace(model.Website))
-        {
-            return View(model);
-        }
-
-        if (!EmailOptions.IsValidAddress(model.Email) || ContainsHeaderInjection(model.Email))
-        {
-            ModelState.AddModelError(nameof(model.Email), "Enter a valid email address.");
-            return View(model);
-        }
-
-        if (ContainsHeaderInjection(model.Name) || ContainsHeaderInjection(model.Phone) ||
-            ContainsHeaderInjection(model.PreferredTime) || ContainsHeaderInjection(model.Message))
-        {
-            ModelState.AddModelError(string.Empty, "The message contains invalid characters. Please try again.");
-            return View(model);
-        }
-
-        var inquiry = new ReservationInquiry(
-            model.Name.Trim(),
-            model.Email.Trim(),
-            model.Phone?.Trim(),
-            model.PartySize,
-            model.PreferredTime?.Trim(),
-            model.Message?.Trim());
-
-        try
-        {
-            await _emailSender.SendAsync(new EmailMessage
-            {
-                To = _emailOptions.EffectiveRestaurantInbox(),
-                Subject = $"Table reservation inquiry from {inquiry.Name}",
-                HtmlBody = EmailTemplates.ReservationInquiry(inquiry),
-                ReplyTo = inquiry.Email,
-                ReplyToName = inquiry.Name
-            }, cancellationToken);
-
-            return RedirectToAction(nameof(Sent));
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.LogError(ex, "Reservation inquiry delivery failed.");
-            ModelState.AddModelError(string.Empty, "We could not send your request right now. Please call us or try again later.");
-            return View(model);
-        }
+        return View(model);
     }
+
+    if (!string.IsNullOrWhiteSpace(model.Website))
+    {
+        return View(model);
+    }
+
+    if (!EmailOptions.IsValidAddress(model.Email) ||
+        ContainsHeaderInjection(model.Email))
+    {
+        ModelState.AddModelError(
+            nameof(model.Email),
+            "Enter a valid email address.");
+
+        return View(model);
+    }
+
+    if (ContainsHeaderInjection(model.Name) ||
+        ContainsHeaderInjection(model.Phone) ||
+        ContainsHeaderInjection(model.Message))
+    {
+        ModelState.AddModelError(
+            string.Empty,
+            "The message contains invalid characters. Please try again.");
+
+        return View(model);
+    }
+
+    var preferredDateTime =
+        $"{model.PreferredDate!.Value:dd MMM yyyy} at " +
+        model.PreferredTime!.Value.ToString("hh:mm tt");
+
+    var inquiry = new ReservationInquiry(
+        model.Name.Trim(),
+        model.Email.Trim(),
+        model.Phone?.Trim(),
+        model.PartySize,
+        preferredDateTime,
+        model.Message?.Trim());
+
+    try
+    {
+        await _emailSender.SendAsync(new EmailMessage
+        {
+            To = _emailOptions.EffectiveRestaurantInbox(),
+            Subject = $"Table reservation inquiry from {inquiry.Name}",
+            HtmlBody = EmailTemplates.ReservationInquiry(inquiry),
+            ReplyTo = inquiry.Email,
+            ReplyToName = inquiry.Name
+        }, cancellationToken);
+
+        return RedirectToAction(nameof(Sent));
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        _logger.LogError(
+            ex,
+            "Reservation inquiry delivery failed.");
+
+        ModelState.AddModelError(
+            string.Empty,
+            "We could not send your request right now. Please call us or try again later.");
+
+        return View(model);
+    }
+}
+
 
     [HttpGet]
     public IActionResult Message()

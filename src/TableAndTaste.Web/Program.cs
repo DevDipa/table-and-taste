@@ -130,7 +130,26 @@ builder.Services.AddRateLimiter(options =>
 });
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IEmailSender, FileEmailSender>();
+//builder.Services.AddScoped<IEmailSender, FileEmailSender>();
+builder.Services.Configure<EmailOptions>(
+    builder.Configuration.GetSection("Email"));
+
+var emailProvider = builder.Configuration["Email:Provider"];
+
+if (string.Equals(emailProvider, "Smtp", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+}
+else if (string.Equals(emailProvider, "File", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddScoped<IEmailSender, FileEmailSender>();
+}
+else
+{
+    throw new InvalidOperationException(
+        $"Unsupported email provider: {emailProvider}");
+}
+
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<BranchScopeService>();
 builder.Services.AddScoped<CurrentRestaurant>();
