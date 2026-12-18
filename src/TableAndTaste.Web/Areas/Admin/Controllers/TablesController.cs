@@ -17,6 +17,7 @@ public class TablesController : Controller
     private readonly CurrentRestaurant _restaurant;
     private readonly BranchScopeService _branchScope;
     private readonly TableQrService _qrService;
+    private readonly TableStatusService _tableStatusService;
     private readonly IAuthorizationService _authorizationService;
     private readonly AuditLogService _auditLog;
     private readonly ILogger<TablesController> _logger;
@@ -26,6 +27,7 @@ public class TablesController : Controller
         CurrentRestaurant restaurant,
         BranchScopeService branchScope,
         TableQrService qrService,
+        TableStatusService tableStatusService,
         IAuthorizationService authorizationService,
         AuditLogService auditLog,
         ILogger<TablesController> logger)
@@ -34,6 +36,7 @@ public class TablesController : Controller
         _restaurant = restaurant;
         _branchScope = branchScope;
         _qrService = qrService;
+        _tableStatusService = tableStatusService;
         _authorizationService = authorizationService;
         _auditLog = auditLog;
         _logger = logger;
@@ -212,10 +215,21 @@ public class TablesController : Controller
             return View(model);
         }
 
+        var statusResult = await _tableStatusService.SetStatusAsync(
+            model.Id,
+            branch.Id,
+            model.Status,
+            cancellationToken);
+
+        if (statusResult.Outcome == TableStatusOutcome.Rejected)
+        {
+            ModelState.AddModelError(nameof(model.Status), statusResult.Error ?? "Choose a valid status.");
+            return View(model);
+        }
+
         table.Label = label;
         table.Zone = model.Zone.Trim();
         table.Seats = model.Seats;
-        table.Status = model.Status;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -320,6 +334,90 @@ public class TablesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Floor.Manage)]
+    public async Task<IActionResult> RegenerateAllQr(CancellationToken cancellationToken)
+    {
+        var context = await ResolveContextAsync(cancellationToken);
+        if (context is null)
+        {
+            return Forbid();
+        }
+
+        var (organizationId, branch) = context.Value;
+
+        var tables = await _dbContext.DiningTables
+            .Where(table => table.BranchId == branch.Id)
+            .ToListAsync(cancellationToken);
+
+        foreach (var table in tables)
+        {
+            var token = _qrService.CreateToken();
+            table.QrTokenHash = _qrService.Hash(token);
+            table.QrTokenEncrypted = _qrService.Protect(token);
+            table.QrGeneratedAtUtc = DateTime.UtcNow;
+        }
+
+        if (tables.Count > 0)
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _auditLog.LogAsync(
+                HttpContext,
+                "floor.table.qr.regenerated-bulk",
+                nameof(DiningTable),
+                null,
+                organizationId: organizationId,
+                branchId: branch.Id,
+                detailsJson: AuditDetails.Serialize(new { count = tables.Count }),
+                cancellationToken: cancellationToken);
+        }
+
+        TempData["TableSuccess"] = tables.Count == 0
+            ? "No tables to update."
+            : $"Regenerated QR codes for {tables.Count} table(s). Print and replace the old cards.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> LiveStatuses(CancellationToken cancellationToken)
+    {
+        var context = await ResolveContextAsync(cancellationToken);
+        if (context is null)
+        {
+            return Forbid();
+        }
+
+        var (_, branch) = context.Value;
+
+        var tables = await _dbContext.DiningTables
+            .AsNoTracking()
+            .Where(table => table.BranchId == branch.Id)
+            .OrderBy(table => table.Label)
+            .ToListAsync(cancellationToken);
+
+        var activeOrders = await _dbContext.Orders
+            .AsNoTracking()
+            .Where(order => order.BranchId == branch.Id &&
+                            order.DiningTableId != null &&
+                            order.Status != OrderStatus.Completed &&
+                            order.Status != OrderStatus.Cancelled)
+            .Select(order => new { order.DiningTableId, order.OrderNumber })
+            .ToListAsync(cancellationToken);
+
+        var orderNumbers = activeOrders
+            .GroupBy(order => order.DiningTableId!.Value)
+            .ToDictionary(
+                group => group.Key,
+                group => (int?)group.Max(order => order.OrderNumber));
+
+        return Json(tables.Select(table => new TableLiveStatus(
+            table.Id,
+            table.Status.ToString(),
+            orderNumbers.TryGetValue(table.Id, out var number) ? number : null)));
+    }
+
     [HttpGet]
     public async Task<IActionResult> Qr(Guid id, CancellationToken cancellationToken)
     {
@@ -355,7 +453,8 @@ public class TablesController : Controller
             Label = table.Label,
             Zone = table.Zone,
             Seats = table.Seats,
-            PublicUrl = _qrService.BuildPublicUrl(Request, token)
+            PublicUrl = _qrService.BuildPublicUrl(Request, token),
+            IsLoopbackUrl = _qrService.UsesLoopbackBaseUrl(Request)
         });
     }
 
@@ -416,18 +515,26 @@ public class TablesController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var table = await _dbContext.DiningTables.FirstOrDefaultAsync(
-            candidate => candidate.Id == id && candidate.BranchId == branch.Id,
+        var statusResult = await _tableStatusService.SetStatusAsync(
+            id,
+            branch.Id,
+            parsedStatus,
             cancellationToken);
 
-        if (table is null)
+        if (statusResult.Outcome == TableStatusOutcome.NotFound)
         {
             return NotFound();
         }
 
-        table.Status = parsedStatus;
+        if (statusResult.Outcome == TableStatusOutcome.Rejected)
+        {
+            TempData["TableError"] = statusResult.Error ?? "Choose a valid table status.";
+            return RedirectToAction(nameof(Index));
+        }
+
         await _dbContext.SaveChangesAsync(cancellationToken);
 
+        var table = statusResult.Table!;
         await _auditLog.LogAsync(
             HttpContext,
             "floor.table.status",
@@ -435,7 +542,7 @@ public class TablesController : Controller
             table.Id.ToString(),
             organizationId: organizationId,
             branchId: branch.Id,
-            detailsJson: AuditDetails.Serialize(new { table.Label, status = parsedStatus.ToString() }),
+            detailsJson: AuditDetails.Serialize(new { table.Label, status = table.Status.ToString() }),
             cancellationToken: cancellationToken);
 
         return RedirectToAction(nameof(Index));

@@ -23,6 +23,14 @@
     <div class="alert alert-danger no-print" role="alert">@Model.Error</div>
 }
 
+@if (Model.IsLoopbackUrl)
+{
+    <div class="alert alert-warning no-print" role="alert">
+        This QR points to a localhost address, which will not work on a phone. Set <code>Qr:PublicBaseUrl</code>
+        to <code>http://&lt;this-pc-LAN-IP&gt;:5228</code>, then regenerate and reprint the card.
+    </div>
+}
+
 <div class="tt-qr-card">
     <div class="tt-qr-card-head">
         <span class="public-brand-mark" aria-hidden="true">T&amp;T</span>

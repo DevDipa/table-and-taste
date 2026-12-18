@@ -12,6 +12,8 @@ public class TableIndexViewModel
     public int QrReadyCount { get; set; }
 }
 
+public sealed record TableLiveStatus(Guid Id, string Status, int? ActiveOrderNumber);
+
 public class TableRowViewModel
 {
     public Guid Id { get; set; }
@@ -61,5 +63,6 @@ public class TableQrViewModel
     public string Zone { get; set; } = string.Empty;
     public int Seats { get; set; }
     public string PublicUrl { get; set; } = string.Empty;
+    public bool IsLoopbackUrl { get; set; }
     public string? Error { get; set; }
 }

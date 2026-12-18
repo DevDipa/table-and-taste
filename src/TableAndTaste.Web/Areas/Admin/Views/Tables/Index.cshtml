@@ -41,9 +41,14 @@
                     Generate missing QR
                 </button>
             </form>
+            <form asp-area="Admin" asp-controller="Tables" asp-action="RegenerateAllQr" method="post">
+                <button class="tt-btn" type="submit">Regenerate all QR</button>
+            </form>
         </div>
     }
 </div>
+
+<div id="tt-live-status" data-url="@Url.Action("LiveStatuses", "Tables", new { area = "Admin" })" hidden></div>
 
 <div class="card tt-card mb-3">
     <div class="card-header">
@@ -72,7 +77,7 @@
                         <td><strong>@table.Label</strong></td>
                         <td>@table.Zone</td>
                         <td class="text-end">@table.Seats</td>
-                        <td><span class="badge @StatusBadge(table.Status)">@table.Status</span></td>
+                        <td><span class="badge @StatusBadge(table.Status)" data-live-table-id="@table.Id">@table.Status</span></td>
                         <td>
                             @if (table.HasQr)
                             {
@@ -149,4 +154,8 @@
             </form>
         </div>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/table-status-polling.js" asp-append-version="true"></script>
 }
