@@ -1,0 +1,7 @@
+﻿@{
+    var query = Context.Request.Query["q"].ToString();
+}
+<form class="tt-topbar-search" asp-area="Admin" asp-controller="Search" asp-action="Index" method="get" role="search">
+    <partial name="_Icon" model="@("search")" />
+    <input type="search" name="q" value="@query" placeholder="Search orders, tables..." aria-label="Search" />
+</form>

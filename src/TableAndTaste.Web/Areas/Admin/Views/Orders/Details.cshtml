@@ -24,15 +24,15 @@
             @Model.TypeLabel
             @if (!string.IsNullOrWhiteSpace(Model.TableLabel))
             {
-                <span>· Table @Model.TableLabel</span>
+                <span>- Table @Model.TableLabel</span>
                 @if (!string.IsNullOrWhiteSpace(Model.Zone))
                 {
-                    <span>· @Model.Zone</span>
+                    <span>(@Model.Zone)</span>
                 }
             }
             @if (!string.IsNullOrWhiteSpace(Model.GuestName))
             {
-                <span>· @Model.GuestName</span>
+                <span>- @Model.GuestName</span>
             }
         </p>
         <p class="tt-head-support">
@@ -40,7 +40,7 @@
             Opened @Model.CreatedLocal by @Model.CreatedByName
             @if (!string.IsNullOrWhiteSpace(Model.SentToKitchenLocal))
             {
-                <span>· sent to kitchen @Model.SentToKitchenLocal</span>
+                <span>(sent to kitchen @Model.SentToKitchenLocal)</span>
             }
         </p>
     </div>
@@ -108,7 +108,7 @@
                                     <strong>@item.Name</strong>
                                     @if (item.Modifiers.Count > 0)
                                     {
-                                        <div class="text-secondary small">@string.Join(" · ", item.Modifiers)</div>
+                                        <div class="text-secondary small">@string.Join(", ", item.Modifiers)</div>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(item.Notes))
                                     {
@@ -212,7 +212,7 @@
                                                 }
                                                 <span class="tt-picker-copy">
                                                     <strong>@item.Name</strong>
-                                                    <span>Rs. @item.Price.ToString("N2")@(item.HasModifiers ? " · choices" : "")</span>
+                                                    <span>Rs. @item.Price.ToString("N2")@(item.HasModifiers ? " (choices)" : "")</span>
                                                 </span>
                                                 <partial name="_Icon" model="@("plus")" />
                                             </a>

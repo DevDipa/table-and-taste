@@ -1,0 +1,78 @@
+﻿@model TableAndTaste.Web.Models.Admin.SearchViewModel
+@{
+    ViewData["Title"] = "Search";
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Search</span>
+        <h1>Find what you need</h1>
+        <p>Search orders, tables, and menu items in @Model.BranchName.</p>
+    </div>
+</div>
+
+<div class="card tt-card mb-3">
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="Search" asp-action="Index" method="get" role="search" class="d-flex gap-2">
+            <div class="flex-fill position-relative">
+                <span class="tt-search-inline-icon"><partial name="_Icon" model="@("search")" /></span>
+                <input class="form-control tt-search-inline-input" type="search" name="q" value="@Model.Query" placeholder="Search by order #, guest, phone, table, or dish..." autofocus />
+            </div>
+            <button class="tt-btn tt-btn-primary" type="submit">Search</button>
+        </form>
+    </div>
+</div>
+
+@if (!Model.HasQuery)
+{
+    <div class="card tt-card">
+        <div class="card-body">
+            <p class="tt-empty-state mb-0">Type a keyword to search across orders, tables, and menu items.</p>
+        </div>
+    </div>
+}
+else if (!Model.HasResults)
+{
+    <div class="card tt-card">
+        <div class="card-body">
+            <p class="tt-empty-state mb-0">No results for "<strong>@Model.Query</strong>". Try an order number, guest name, table, or dish name.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var group in Model.Groups)
+        {
+            <div class="card tt-card">
+                <div class="card-header">
+                    <h2 class="card-title">@group.Title</h2>
+                    <span class="card-subtitle">@group.Items.Count result(s)</span>
+                </div>
+                <div class="tt-search-results">
+                    @foreach (var item in group.Items)
+                    {
+                        <a class="tt-search-result" href="@item.Url">
+                            <span class="tt-search-result-icon">
+                                <partial name="_Icon" model="@(item.Icon)" />
+                            </span>
+                            <span class="tt-search-result-copy">
+                                <strong>@item.Title</strong>
+                                <span>@item.Description</span>
+                            </span>
+                            @if (!string.IsNullOrWhiteSpace(item.Meta))
+                            {
+                                <span class="tt-search-result-meta">@item.Meta</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Badge))
+                            {
+                                <span class="badge @item.BadgeTone">@item.Badge</span>
+                            }
+                            <partial name="_Icon" model="@("chevron-right")" />
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

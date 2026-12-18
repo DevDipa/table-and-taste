@@ -1056,7 +1056,7 @@ public class OrdersController : Controller
                 ?? order.CreatedByUser?.Email
                 ?? (order.CreatedByUserId is null ? "Guest (QR)" : "Staff"),
             CreatedAtUtc = order.CreatedAtUtc,
-            CreatedLocal = RestaurantTime.ToLocal(order.CreatedAtUtc, timeZoneId).ToString("ddd, dd MMM yyyy · h:mm tt"),
+            CreatedLocal = RestaurantTime.ToLocal(order.CreatedAtUtc, timeZoneId).ToString("ddd, dd MMM yyyy, h:mm tt"),
             SentToKitchenAtUtc = order.SentToKitchenAtUtc,
             SentToKitchenLocal = order.SentToKitchenAtUtc is null
                 ? null

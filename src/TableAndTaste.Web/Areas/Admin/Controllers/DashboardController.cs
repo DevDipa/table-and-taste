@@ -64,6 +64,15 @@ public class DashboardController : Controller
                          order.Status != OrderStatus.Cancelled,
                 cancellationToken);
 
+        var todaySales = await _dbContext.Orders
+            .AsNoTracking()
+            .Where(order => order.BranchId == branch.Id &&
+                            order.CreatedAtUtc >= startUtc &&
+                            order.CreatedAtUtc < endUtc &&
+                            order.Status == OrderStatus.Completed)
+            .Select(order => new { order.TotalAmount })
+            .ToListAsync(cancellationToken);
+
         var kitchenItems = await _dbContext.OrderItems
             .AsNoTracking()
             .AsSplitQuery()
@@ -145,6 +154,8 @@ public class DashboardController : Controller
         var pendingCount = kitchenItems.Count(item => item.Status == OrderItemStatus.Pending);
         var preparingCount = kitchenItems.Count(item => item.Status == OrderItemStatus.Preparing);
         var oldestRequest = serviceRequests.FirstOrDefault();
+        var todaySalesTotal = todaySales.Sum(s => s.TotalAmount);
+        var todayCompletedCount = todaySales.Count;
 
         var model = new DashboardViewModel
         {
@@ -154,7 +165,7 @@ public class DashboardController : Controller
             ServiceDate = localNow.ToString("dddd, dd MMMM yyyy"),
             ServiceNote = activeOrders.Count == 0
                 ? "No open orders right now. Open the first order of the day when a guest arrives."
-                : $"{activeOrders.Count} order(s) open · {kitchenItems.Count} item(s) in the kitchen queue.",
+                : $"{activeOrders.Count} order(s) open, {kitchenItems.Count} item(s) in the kitchen queue.",
             BranchName = branch.Name,
             LocalTime = localNow.ToString("h:mm tt"),
             CanCreateOrder = (await _authorizationService.AuthorizeAsync(User, Permissions.Orders.Create)).Succeeded,
@@ -171,15 +182,21 @@ public class DashboardController : Controller
                     "shopping-bag",
                     "blue"),
                 new DashboardStatViewModel(
+                    "Sales today",
+                    $"Rs. {todaySalesTotal:N0}",
+                    todayCompletedCount == 1 ? "1 completed order" : $"{todayCompletedCount} completed orders",
+                    "cash-banknote",
+                    "green"),
+                new DashboardStatViewModel(
                     "Tables occupied",
                     floor.Occupied.ToString(),
-                    $"of {floor.Total} tables · {floor.Seats} seats",
+                    $"of {floor.Total} tables, {floor.Seats} seats",
                     "armchair",
                     "teal"),
                 new DashboardStatViewModel(
                     "Kitchen queue",
                     kitchenItems.Count.ToString(),
-                    $"{pendingCount} new · {preparingCount} preparing",
+                    $"{pendingCount} new, {preparingCount} preparing",
                     "chef-hat",
                     "orange"),
                 new DashboardStatViewModel(
@@ -253,7 +270,7 @@ public class DashboardController : Controller
                         : "System";
                     return new DashboardActivityViewModel(
                         title,
-                        $"{actor} · {RestaurantTime.Relative(log.OccurredAtUtc)}",
+                        $"{actor}, {RestaurantTime.Relative(log.OccurredAtUtc)}",
                         icon,
                         tone);
                 })
