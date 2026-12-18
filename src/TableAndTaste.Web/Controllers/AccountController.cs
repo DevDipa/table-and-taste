@@ -17,6 +17,8 @@ public class AccountController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IEmailSender _emailSender;
     private readonly AuditLogService _auditLog;
+    private readonly CurrentRestaurant _restaurant;
+    private readonly BranchScopeService _branchScope;
     private readonly ILogger<AccountController> _logger;
 
     public AccountController(
@@ -24,12 +26,16 @@ public class AccountController : Controller
         UserManager<ApplicationUser> userManager,
         IEmailSender emailSender,
         AuditLogService auditLog,
+        CurrentRestaurant restaurant,
+        BranchScopeService branchScope,
         ILogger<AccountController> logger)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _emailSender = emailSender;
         _auditLog = auditLog;
+        _restaurant = restaurant;
+        _branchScope = branchScope;
         _logger = logger;
     }
 
@@ -128,6 +134,51 @@ public class AccountController : Controller
 
         _logger.LogInformation("Account signed out.");
         return RedirectToAction(nameof(Login));
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SwitchBranch(
+        Guid branchId,
+        string? returnUrl = null,
+        CancellationToken cancellationToken = default)
+    {
+        var organizationId = await _restaurant.ResolveOrganizationIdAsync(User, cancellationToken);
+        if (organizationId is null || !_branchScope.CanAccessBranch(User, branchId))
+        {
+            return Forbid();
+        }
+
+        var branch = await _restaurant.GetAccessibleBranchesAsync(User, organizationId.Value, cancellationToken);
+        if (!branch.Any(candidate => candidate.Id == branchId))
+        {
+            return Forbid();
+        }
+
+        Response.Cookies.Append(
+            CurrentRestaurant.ActiveBranchCookieName,
+            branchId.ToString(),
+            new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = Request.IsHttps,
+                Expires = DateTimeOffset.UtcNow.AddDays(30),
+                IsEssential = true
+            });
+
+        await _auditLog.LogAsync(
+            HttpContext,
+            "staff.branch.switched",
+            "Branch",
+            branchId.ToString(),
+            outcome: "Success",
+            organizationId: organizationId,
+            detailsJson: AuditDetails.Serialize(new { branchId }));
+
+        TempData["StaffSuccess"] = "Active branch updated.";
+        return RedirectToLocal(returnUrl);
     }
 
     [HttpGet]

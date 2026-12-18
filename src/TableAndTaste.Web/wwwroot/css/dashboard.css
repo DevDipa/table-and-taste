@@ -419,6 +419,79 @@ body.dashboard-theme .page {
     color: var(--dash-muted);
 }
 
+.tt-profile-menu {
+    min-width: 14rem;
+    margin-top: 0.45rem;
+    padding: 0.4rem;
+    border: 1px solid var(--dash-border);
+    border-radius: 0.6rem;
+    background: var(--dash-card);
+    box-shadow: 0 14px 36px rgba(42, 36, 32, 0.12);
+}
+
+.tt-profile-menu-section {
+    padding: 0.35rem 0.6rem 0.3rem;
+    color: var(--dash-muted);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.tt-profile-menu-form {
+    margin: 0;
+}
+
+.tt-profile-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--dash-text);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.tt-profile-menu-item .icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    color: var(--dash-muted);
+}
+
+.tt-profile-menu-item:hover,
+.tt-profile-menu-item:focus-visible {
+    background: var(--dash-card-soft);
+    color: var(--dash-text);
+}
+
+.tt-profile-menu-item.is-active {
+    color: var(--dash-gold, var(--dash-text));
+}
+
+.tt-profile-menu-active {
+    margin-left: auto;
+    color: var(--dash-muted);
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.tt-profile-menu .dropdown-divider {
+    margin: 0.35rem 0;
+    border-color: var(--dash-border);
+}
+
+.tt-profile-logout {
+    color: var(--dash-bad, var(--dash-text));
+}
+
+.tt-profile-logout .icon {
+    color: var(--dash-bad, var(--dash-muted));
+}
+
 body.dashboard-theme .page-body {
     padding: 1.7rem 0 2.5rem;
 }

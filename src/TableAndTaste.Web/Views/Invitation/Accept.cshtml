@@ -47,7 +47,7 @@
             <svg class="icon input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <use href="#tt-icon-lock"></use>
             </svg>
-            <input class="form-control" asp-for="Password" type="password" placeholder="At least 12 characters" autocomplete="new-password" />
+            <input class="form-control" asp-for="Password" type="password" placeholder="At least 6 characters" autocomplete="new-password" />
             <button class="auth-password-toggle" type="button" data-password-toggle="Password" aria-label="Show password">
                 <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <use href="#tt-icon-eye"></use>
@@ -76,7 +76,7 @@
     <button class="auth-submit" type="submit">Create my account</button>
 </form>
 
-<p class="auth-footnote">Use at least 12 characters with uppercase, lowercase, a number, and a symbol.</p>
+<p class="auth-footnote">Use at least 6 characters with uppercase, lowercase, a number, and a symbol.</p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

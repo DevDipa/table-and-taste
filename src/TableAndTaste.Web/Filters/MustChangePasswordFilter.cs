@@ -39,6 +39,7 @@ public sealed class MustChangePasswordFilter : IAsyncActionFilter
 
         return string.Equals(action, "ChangePassword", StringComparison.OrdinalIgnoreCase)
             || string.Equals(action, "Logout", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(action, "SwitchBranch", StringComparison.OrdinalIgnoreCase)
             || string.Equals(action, "AccessDenied", StringComparison.OrdinalIgnoreCase)
             || string.Equals(action, "Login", StringComparison.OrdinalIgnoreCase);
     }

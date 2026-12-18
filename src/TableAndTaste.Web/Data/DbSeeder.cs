@@ -209,8 +209,6 @@ public static class DbSeeder
     {
         var organizationName = configuration["Bootstrap:OrganizationName"] ?? "The Trio";
         var brandName = configuration["Bootstrap:BrandName"] ?? "Table & Taste";
-        var branchName = configuration["Bootstrap:BranchName"] ?? "Birtamode";
-        var branchCode = configuration["Bootstrap:BranchCode"] ?? "BTT-01";
 
         var organization = await dbContext.RestaurantOrganizations
             .OrderBy(candidate => candidate.CreatedAtUtc)
@@ -249,27 +247,46 @@ public static class DbSeeder
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        var branch = await dbContext.Branches
-            .FirstOrDefaultAsync(
-                candidate => candidate.OrganizationId == organization.Id && candidate.Code == branchCode,
-                cancellationToken);
-
-        if (branch is null)
+        var desiredBranches = new (string Name, string Code)[]
         {
-            branch = new Branch
-            {
-                OrganizationId = organization.Id,
-                Name = branchName,
-                Code = branchCode,
-                Address = "Mechi Highway, Birtamode-05, Jhapa 57204, Nepal",
-                TimeZone = "Asia/Kathmandu",
-                Status = "Active"
-            };
+            ("Birtamode", "BTT-01"),
+            ("Kakkarvitta", "BTT-02"),
+            ("Laxmipur", "BTT-03"),
+            ("Mangalbare", "BTT-04")
+        };
 
-            dbContext.Branches.Add(branch);
-            await dbContext.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Created default branch {Code}.", branch.Code);
+        var existingBranches = await dbContext.Branches
+            .Where(candidate => candidate.OrganizationId == organization.Id)
+            .ToListAsync(cancellationToken);
+
+        foreach (var desired in desiredBranches)
+        {
+            var branch = existingBranches.FirstOrDefault(candidate =>
+                string.Equals(candidate.Code, desired.Code, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(candidate.Name, desired.Name, StringComparison.OrdinalIgnoreCase));
+
+            if (branch is null)
+            {
+                dbContext.Branches.Add(new Branch
+                {
+                    OrganizationId = organization.Id,
+                    Name = desired.Name,
+                    Code = desired.Code,
+                    Address = "Mechi Highway, Birtamode-05, Jhapa 57204, Nepal",
+                    TimeZone = "Asia/Kathmandu",
+                    Status = "Active"
+                });
+                logger.LogInformation("Created branch {Code} ({Name}).", desired.Code, desired.Name);
+            }
+            else
+            {
+                branch.Name = desired.Name;
+                branch.Code = desired.Code;
+                branch.Status = string.IsNullOrWhiteSpace(branch.Status) ? "Active" : branch.Status;
+            }
         }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task SeedDevelopmentOwnerAsync(

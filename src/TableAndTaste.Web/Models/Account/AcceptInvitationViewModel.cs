@@ -18,7 +18,8 @@ public sealed class AcceptInvitationViewModel
     public string FullName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Choose a password.")]
-    [StringLength(100, MinimumLength = 12, ErrorMessage = "Use at least 12 characters.")]
+    [RegularExpression(@"^.{6,}$", ErrorMessage = "Use at least 6 characters.")]
+    [StringLength(100, ErrorMessage = "Use no more than 100 characters.")]
     [DataType(DataType.Password)]
     [Display(Name = "Password")]
     public string Password { get; set; } = string.Empty;

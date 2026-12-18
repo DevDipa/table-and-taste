@@ -25,12 +25,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services
     .AddIdentity<ApplicationUser, ApplicationRole>(options =>
     {
-        options.Password.RequiredLength = 12;
+        options.Password.RequiredLength = 6;
         options.Password.RequireDigit = true;
         options.Password.RequireLowercase = true;
         options.Password.RequireUppercase = true;
         options.Password.RequireNonAlphanumeric = true;
-        options.Password.RequiredUniqueChars = 6;
+        options.Password.RequiredUniqueChars = 3;
 
         options.Lockout.AllowedForNewUsers = true;
         options.Lockout.MaxFailedAccessAttempts = 5;
@@ -58,6 +58,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
     options.SlidingExpiration = true;
+    options.Events.OnSigningIn = PersistentLoginCookie.ApplyLifetimeAsync;
 });
 
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
@@ -128,16 +129,8 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
-builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
-builder.Services.AddScoped<FileEmailSender>();
-builder.Services.AddScoped<SmtpEmailSender>();
-builder.Services.AddScoped<IEmailSender>(sp =>
-{
-    var options = sp.GetRequiredService<IOptions<EmailOptions>>().Value;
-    return string.Equals(options.Provider, "Smtp", StringComparison.OrdinalIgnoreCase)
-        ? sp.GetRequiredService<SmtpEmailSender>()
-        : sp.GetRequiredService<FileEmailSender>();
-});
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IEmailSender, FileEmailSender>();
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<BranchScopeService>();
 builder.Services.AddScoped<CurrentRestaurant>();

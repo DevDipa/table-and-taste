@@ -1,3 +1,4 @@
+@inject TableAndTaste.Web.Services.CurrentRestaurant Restaurant
 @{
     var pageTitle = ViewData["Title"] as string ?? "Overview";
     var fullName = User.FindFirstValue(AppClaimTypes.FullName)
@@ -22,6 +23,18 @@
         Roles.Auditor => "Auditor",
         _ => roleName
     };
+
+    var branches = new List<TableAndTaste.Web.Models.Domain.Branch>();
+    string? activeBranchName = null;
+    var organizationId = await Restaurant.ResolveOrganizationIdAsync(User);
+    if (organizationId is not null)
+    {
+        branches = (await Restaurant.GetAccessibleBranchesAsync(User, organizationId.Value)).ToList();
+        var activeBranch = await Restaurant.GetActiveBranchAsync(User, organizationId.Value);
+        activeBranchName = activeBranch?.Name;
+    }
+
+    var returnUrl = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
 }
 <header class="navbar navbar-expand-md tt-topbar">
     <div class="container-xl">
@@ -30,7 +43,7 @@
         </button>
 
         <div class="tt-topbar-title">
-            <span>Staff desk · Birtamode</span>
+            <span>Staff desk @(string.IsNullOrWhiteSpace(activeBranchName) ? "Birtamode" : activeBranchName)</span>
             <strong>@pageTitle</strong>
         </div>
 
@@ -44,14 +57,50 @@
                 </svg>
             </button>
 
-            <a class="tt-user-chip" asp-area="" asp-controller="Account" asp-action="ChangePassword" aria-label="Account and password">
-                <span class="tt-user-avatar">@initials</span>
-                <span class="tt-user-copy">
-                    <strong>@fullName</strong>
-                    <span>@roleLabel</span>
-                </span>
-                <partial name="_Icon" model="@("chevron-down")" />
-            </a>
+            <div class="dropdown">
+                <button class="tt-user-chip" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Profile menu">
+                    <span class="tt-user-avatar">@initials</span>
+                    <span class="tt-user-copy">
+                        <strong>@fullName</strong>
+                        <span>@roleLabel</span>
+                    </span>
+                    <partial name="_Icon" model="@("chevron-down")" />
+                </button>
+                <div class="dropdown-menu dropdown-menu-end tt-profile-menu">
+                    @if (branches.Count > 0)
+                    {
+                        <div class="tt-profile-menu-section">Switch Branch</div>
+                        @foreach (var branch in branches)
+                        {
+                            var isActive = string.Equals(branch.Name, activeBranchName, StringComparison.OrdinalIgnoreCase);
+                            <form asp-area="" asp-controller="Account" asp-action="SwitchBranch" method="post" class="tt-profile-menu-form">
+                                <input type="hidden" name="branchId" value="@branch.Id" />
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="dropdown-item tt-profile-menu-item @(isActive ? "is-active" : "")">
+                                    <partial name="_Icon" model="@("map-pin")" />
+                                    <span>@branch.Name</span>
+                                    @if (isActive)
+                                    {
+                                        <span class="tt-profile-menu-active">Current</span>
+                                    }
+                                </button>
+                            </form>
+                        }
+                        <div class="dropdown-divider"></div>
+                    }
+                    <a class="dropdown-item tt-profile-menu-item" asp-area="" asp-controller="Account" asp-action="ChangePassword" asp-route-returnUrl="@returnUrl">
+                        <partial name="_Icon" model="@("lock")" />
+                        <span>Change Password</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="tt-profile-menu-form">
+                        <button type="submit" class="dropdown-item tt-profile-menu-item tt-profile-logout">
+                            <partial name="_Icon" model="@("logout")" />
+                            <span>Log Out</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </header>
