@@ -52,7 +52,7 @@
                             @foreach (var table in Model.Tables)
                             {
                                 <option value="@table.Id" disabled="@(table.HasActiveOrder)">
-                                    @table.Label · @table.Zone · @table.Seats seats@(table.HasActiveOrder ? " · open order" : table.Status == DiningTableStatus.Reserved ? " · reserved" : "")
+                                    @table.Label - @table.Zone, @table.Seats seats@(table.HasActiveOrder ? " (open order)" : table.Status == DiningTableStatus.Reserved ? " (reserved)" : "")
                                 </option>
                             }
                         </select>
@@ -108,7 +108,7 @@
                             <li class="d-flex align-items-center justify-content-between py-2 border-bottom">
                                 <div>
                                     <strong>@table.Label</strong>
-                                    <div class="text-secondary small">@table.Zone · @table.Seats seats</div>
+                                    <div class="text-secondary small">@table.Zone, @table.Seats seats</div>
                                 </div>
                                 @if (table.HasActiveOrder)
                                 {

@@ -48,6 +48,10 @@
         </div>
 
         <div class="tt-topbar-actions">
+            <partial name="_DashboardSearch" />
+
+            @await Component.InvokeAsync("DashboardNotifications")
+
             <button class="tt-icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
                 <svg class="icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <use href="#tt-icon-moon"></use>

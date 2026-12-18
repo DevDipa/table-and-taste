@@ -37,7 +37,7 @@
             <div>
                 <p class="cm-eyebrow">@Model.BrandName</p>
                 <h1>@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "Your order" : $"Table {Model.TableLabel}")</h1>
-                <p class="cm-sub">@Model.BranchName @(!string.IsNullOrWhiteSpace(Model.Zone) ? $"· {Model.Zone}" : "")</p>
+                <p class="cm-sub">@Model.BranchName @(!string.IsNullOrWhiteSpace(Model.Zone) ? $"- {Model.Zone}" : "")</p>
             </div>
             <div class="cm-badge">Order status</div>
         </header>
@@ -67,7 +67,7 @@
                                 @(string.IsNullOrWhiteSpace(Model.GuestName) ? "Guest" : Model.GuestName)
                                 @if (!string.IsNullOrWhiteSpace(Model.PlacedLocal))
                                 {
-                                    <span>· placed @Model.PlacedLocal</span>
+                                    <span>(placed @Model.PlacedLocal)</span>
                                 }
                             </p>
                         </div>

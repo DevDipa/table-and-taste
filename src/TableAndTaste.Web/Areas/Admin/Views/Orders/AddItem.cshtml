@@ -8,7 +8,7 @@
 
 <div class="tt-page-head">
     <div>
-        <span class="tt-eyebrow mb-2">Order #@Model.OrderNumber@(!string.IsNullOrWhiteSpace(Model.TableLabel) ? $" · Table {Model.TableLabel}" : "")</span>
+        <span class="tt-eyebrow mb-2">Order #@Model.OrderNumber@(!string.IsNullOrWhiteSpace(Model.TableLabel) ? $" - Table {Model.TableLabel}" : "")</span>
         <h1>Add @Model.ItemName</h1>
         <p>@(string.IsNullOrWhiteSpace(Model.Description) ? "Choose quantity and any kitchen notes." : Model.Description)</p>
         <p class="tt-head-support">
@@ -52,7 +52,7 @@
                                         @(minimum > 0 ? $"Choose at least {minimum}" : "Optional")
                                         @if (group.MaxSelect > 0)
                                         {
-                                            <span>· up to @group.MaxSelect</span>
+                                            <span>(up to @group.MaxSelect)</span>
                                         }
                                     </span>
                                 </div>

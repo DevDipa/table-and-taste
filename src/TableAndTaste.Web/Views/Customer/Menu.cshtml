@@ -18,7 +18,7 @@
             <div>
                 <p class="cm-eyebrow">@Model.BrandName</p>
                 <h1>@(string.IsNullOrWhiteSpace(Model.TableLabel) ? "Menu" : $"Table {Model.TableLabel}")</h1>
-                <p class="cm-sub">@Model.BranchName @(!string.IsNullOrWhiteSpace(Model.Zone) ? $"· {Model.Zone}" : "")</p>
+                <p class="cm-sub">@Model.BranchName @(!string.IsNullOrWhiteSpace(Model.Zone) ? $"- {Model.Zone}" : "")</p>
             </div>
             <div class="cm-badge-group">
                 @if (Model.OpenOrderNumber is not null)
@@ -104,7 +104,7 @@
                                                         <div class="cm-mod-group" data-group-id="@group.Id" data-min="@group.MinSelect" data-max="@group.MaxSelect" data-required="@group.IsRequired.ToString().ToLowerInvariant()">
                                                             <div class="cm-mod-head">
                                                                 <span class="cm-mod-name">@group.Name</span>
-                                                                <span class="cm-mod-rule">@(group.MaxSelect == 1 ? "Choose 1" : (group.MaxSelect > 0 ? $"Up to {group.MaxSelect}" : "Choose any"))@(group.IsRequired ? " · required" : "")</span>
+                                                                <span class="cm-mod-rule">@(group.MaxSelect == 1 ? "Choose 1" : (group.MaxSelect > 0 ? $"Up to {group.MaxSelect}" : "Choose any"))@(group.IsRequired ? " (required)" : "")</span>
                                                             </div>
                                                             @foreach (var option in group.Options)
                                                             {
@@ -155,7 +155,7 @@
                         </label>
 
                         <button type="submit" class="cm-place" id="placeOrderBtn" disabled>Place order</button>
-                        <p class="cm-safe">Secure table link · no payment collected here.</p>
+                        <p class="cm-safe">Secure table link. No payment collected here.</p>
                     </div>
 
                     <div class="cm-cart-card cm-service">

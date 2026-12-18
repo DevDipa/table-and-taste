@@ -15,7 +15,7 @@
         <p>Move dishes from new to preparing to ready. Waiters serve from the order screen.</p>
         <p class="tt-head-support">
             <partial name="_Icon" model="@("chef-hat")" />
-            <strong>@Model.TotalActive</strong> active item(s) · @Model.BranchName · updated @Model.GeneratedLocal
+            <strong>@Model.TotalActive</strong> active item(s), @Model.BranchName, updated @Model.GeneratedLocal
         </p>
     </div>
     <div class="tt-page-actions">
@@ -44,13 +44,13 @@
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <strong>@item.Quantity × @item.ItemName</strong>
-                                <div class="text-secondary small">#@item.OrderNumber · @item.TableLabel</div>
+                                <div class="text-secondary small">#@item.OrderNumber, @item.TableLabel</div>
                             </div>
                             <span class="text-secondary small">@item.AgeLabel</span>
                         </div>
                         @if (item.Modifiers.Count > 0)
                         {
-                            <div class="text-secondary small mt-1">@string.Join(" · ", item.Modifiers)</div>
+                            <div class="text-secondary small mt-1">@string.Join(", ", item.Modifiers)</div>
                         }
                         @if (!string.IsNullOrWhiteSpace(item.Notes))
                         {
@@ -88,13 +88,13 @@
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <strong>@item.Quantity × @item.ItemName</strong>
-                                <div class="text-secondary small">#@item.OrderNumber · @item.TableLabel</div>
+                                <div class="text-secondary small">#@item.OrderNumber, @item.TableLabel</div>
                             </div>
                             <span class="text-secondary small">@item.AgeLabel</span>
                         </div>
                         @if (item.Modifiers.Count > 0)
                         {
-                            <div class="text-secondary small mt-1">@string.Join(" · ", item.Modifiers)</div>
+                            <div class="text-secondary small mt-1">@string.Join(", ", item.Modifiers)</div>
                         }
                         @if (!string.IsNullOrWhiteSpace(item.Notes))
                         {
@@ -132,13 +132,13 @@
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <strong>@item.Quantity × @item.ItemName</strong>
-                                <div class="text-secondary small">#@item.OrderNumber · @item.TableLabel</div>
+                                <div class="text-secondary small">#@item.OrderNumber, @item.TableLabel</div>
                             </div>
                             <span class="text-secondary small">@item.AgeLabel</span>
                         </div>
                         @if (item.Modifiers.Count > 0)
                         {
-                            <div class="text-secondary small mt-1">@string.Join(" · ", item.Modifiers)</div>
+                            <div class="text-secondary small mt-1">@string.Join(", ", item.Modifiers)</div>
                         }
                         <div class="d-flex gap-2 mt-2">
                             <a class="tt-btn w-100" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@item.OrderId">

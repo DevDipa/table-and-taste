@@ -20,8 +20,8 @@
         <p>Open an order, add dishes, and move it through the kitchen and floor.</p>
         <p class="tt-head-support">
             <partial name="_Icon" model="@("shopping-bag")" />
-            <strong>@Model.TodayCount</strong> today ·
-            <strong>@Model.OpenCount</strong> open ·
+            <strong>@Model.TodayCount</strong> today,
+            <strong>@Model.OpenCount</strong> open,
             <strong>@Model.KitchenQueueCount</strong> items in the kitchen queue
         </p>
     </div>
@@ -53,7 +53,7 @@
 <div class="card tt-card mb-3">
     <div class="card-header">
         <h2 class="card-title">Open orders</h2>
-        <span class="card-subtitle">@Model.BranchName · @Model.OpenCount active</span>
+        <span class="card-subtitle">@Model.BranchName, @Model.OpenCount active</span>
     </div>
     <div class="table-responsive">
         <table class="table tt-table table-vcenter">
