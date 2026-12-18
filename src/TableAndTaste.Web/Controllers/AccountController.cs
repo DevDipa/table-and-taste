@@ -236,11 +236,18 @@ public class AccountController : Controller
 
             if (!string.IsNullOrWhiteSpace(resetLink))
             {
-                await _emailSender.SendAsync(
-                    user.Email,
-                    "Reset your Table & Taste password",
-                    BuildResetEmail(resetLink),
-                    cancellationToken);
+                try
+                {
+                    await _emailSender.SendAsync(
+                        user.Email,
+                        "Reset your Table & Taste password",
+                        EmailTemplates.PasswordReset(resetLink),
+                        cancellationToken);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogError(ex, "Password reset email delivery failed for an account.");
+                }
             }
 
             await LogAuthAsync("auth.password.reset.requested", user, "Success", new { });
@@ -399,14 +406,4 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
     }
 
-    private static string BuildResetEmail(string resetLink)
-    {
-        return $"""
-            <p>Hello,</p>
-            <p>A password reset was requested for your Table &amp; Taste staff account.</p>
-            <p><a href="{System.Net.WebUtility.HtmlEncode(resetLink)}">Reset your password</a></p>
-            <p>If you did not request this, you can ignore this email.</p>
-            <p>Table &amp; Taste</p>
-            """;
-    }
 }

@@ -222,8 +222,8 @@ public static class DbSeeder
                 LegalName = organizationName,
                 BrandName = brandName,
                 Address = "Mechi Highway, Birtamode-05, Jhapa 57204, Nepal",
-                Phone = "+977 23-540118",
-                Email = "hello@tableandtaste.com.np",
+                Phone = "9749211035",
+                Email = "tableandtaste.local@gmail.com",
                 Currency = "NPR",
                 TimeZone = "Asia/Kathmandu",
                 Status = "Active"
@@ -239,8 +239,8 @@ public static class DbSeeder
             organization.LegalName ??= organizationName;
             organization.BrandName ??= brandName;
             organization.Address ??= "Mechi Highway, Birtamode-05, Jhapa 57204, Nepal";
-            organization.Phone ??= "+977 23-540118";
-            organization.Email ??= "hello@tableandtaste.com.np";
+            organization.Phone ??= "9749211035";
+            organization.Email ??= "tableandtaste.local@gmail.com";
             organization.Currency = string.IsNullOrWhiteSpace(organization.Currency) ? "NPR" : organization.Currency;
             organization.TimeZone = string.IsNullOrWhiteSpace(organization.TimeZone) ? "Asia/Kathmandu" : organization.TimeZone;
             organization.Status = string.IsNullOrWhiteSpace(organization.Status) ? "Active" : organization.Status;

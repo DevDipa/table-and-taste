@@ -174,6 +174,7 @@ public class StaffController : Controller
             new { area = string.Empty, token },
             protocol: Request.Scheme);
 
+        var emailDeliverySucceeded = false;
         if (!string.IsNullOrWhiteSpace(acceptLink))
         {
             var branchNames = await _dbContext.Branches
@@ -182,28 +183,47 @@ public class StaffController : Controller
                 .Select(branch => branch.Name)
                 .ToListAsync(cancellationToken);
 
-            await _emailSender.SendAsync(
-                email,
-                "You are invited to Table & Taste",
-                BuildInvitationEmail(inviter.FullName, email, role.Name!, branchNames, acceptLink, invitation.ExpiresAtUtc),
-                cancellationToken);
+            try
+            {
+                await _emailSender.SendAsync(
+                    email,
+                    "You are invited to Table & Taste",
+                    EmailTemplates.StaffInvitation(
+                        inviter.FullName,
+                        email,
+                        role.Name!,
+                        branchNames,
+                        acceptLink,
+                        invitation.ExpiresAtUtc),
+                    cancellationToken);
+                emailDeliverySucceeded = true;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Staff invitation email delivery failed for an invitation.");
+            }
         }
 
         await _auditLog.LogAsync(
             HttpContext,
-            "staff.invitation.sent",
+            emailDeliverySucceeded ? "staff.invitation.sent" : "staff.invitation.email_failed",
             nameof(StaffInvitation),
             invitation.Id.ToString(),
+            outcome: emailDeliverySucceeded ? "Success" : "Failure",
             organizationId: organizationId.Value,
             detailsJson: AuditDetails.Serialize(new { email, role = role.Name }),
             cancellationToken: cancellationToken);
 
-        _logger.LogInformation(
-            "Staff invitation sent to {Email} for role {Role}.",
-            email,
-            role.Name);
+        if (emailDeliverySucceeded)
+        {
+            _logger.LogInformation("Staff invitation created and emailed for role {Role}.", role.Name);
+            TempData["StaffSuccess"] = $"Invitation sent to {email}.";
+        }
+        else
+        {
+            TempData["StaffError"] = "The invitation was created, but the email could not be delivered. Please contact the invitee directly or try again.";
+        }
 
-        TempData["StaffSuccess"] = $"Invitation sent to {email}.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -480,28 +500,4 @@ public class StaffController : Controller
         return user?.OrganizationId;
     }
 
-    private static string BuildInvitationEmail(
-        string inviterName,
-        string email,
-        string roleName,
-        IReadOnlyList<string> branchNames,
-        string acceptLink,
-        DateTime expiresAtUtc)
-    {
-        var encodedLink = System.Net.WebUtility.HtmlEncode(acceptLink);
-        var encodedInviter = System.Net.WebUtility.HtmlEncode(inviterName);
-        var encodedRole = System.Net.WebUtility.HtmlEncode(roleName);
-        var branchText = branchNames.Count > 0
-            ? System.Net.WebUtility.HtmlEncode(string.Join(", ", branchNames))
-            : "all branches";
-
-        return $"""
-            <p>Hello,</p>
-            <p>{encodedInviter} has invited you to join Table &amp; Taste as <strong>{encodedRole}</strong> for {branchText}.</p>
-            <p><a href="{encodedLink}">Accept your invitation</a></p>
-            <p>This invitation is for {System.Net.WebUtility.HtmlEncode(email)} and expires on {expiresAtUtc:MMMM d, yyyy} (UTC).</p>
-            <p>If you were not expecting this invitation, you can ignore this email.</p>
-            <p>Table &amp; Taste</p>
-            """;
-    }
 }
