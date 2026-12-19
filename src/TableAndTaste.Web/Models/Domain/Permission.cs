@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class Permission
 {
@@ -8,3 +8,4 @@ public class Permission
     public string Description { get; set; } = string.Empty;
     public ICollection<RolePermission> RolePermissions { get; set; } = new List<RolePermission>();
 }
+

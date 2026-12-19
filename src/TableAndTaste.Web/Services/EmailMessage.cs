@@ -8,3 +8,4 @@ public sealed class EmailMessage
     public string? ReplyTo { get; init; }
     public string? ReplyToName { get; init; }
 }
+

@@ -78,3 +78,4 @@ public sealed class FileEmailSender : IEmailSender
         _logger.LogInformation("Development email written to pickup directory. Subject={Subject}", message.Subject);
     }
 }
+

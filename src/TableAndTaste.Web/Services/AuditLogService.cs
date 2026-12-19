@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using TableAndTaste.Web.Data;
 using TableAndTaste.Web.Models.Domain;
 
@@ -58,3 +58,4 @@ public sealed class AuditLogService
         return value.Length <= maxLength ? value : value[..maxLength];
     }
 }
+

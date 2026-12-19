@@ -1,4 +1,4 @@
-@model HomePageViewModel
+﻿@model HomePageViewModel
 @{
     var contactEmail = string.IsNullOrWhiteSpace(Model.ContactEmail)
         ? "tableandtaste.local@gmail.com"
@@ -71,7 +71,7 @@
         }
 
         <div class="menu-footer">
-            <p class="tt-muted mb-0">The full menu changes with the season and the market. Tell us about allergies or dietary needs when you book — we will help you choose.</p>
+            <p class="tt-muted mb-0">The full menu changes with the season and the market. Tell us about allergies or dietary needs when you book â€” we will help you choose.</p>
             <a class="btn-tt-dark" href="mailto:@contactEmail?subject=Today%27s%20menu">
                 Ask about today's menu
                 <partial name="_Icon" model="@("mail")" />
@@ -79,3 +79,4 @@
         </div>
     </div>
 </section>
+

@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using TableAndTaste.Web.Models.Domain;
 
 namespace TableAndTaste.Web.Services;
@@ -35,3 +35,4 @@ public sealed class StaffWorkspace
 
     public sealed record Workspace(RestaurantOrganization Organization, Branch Branch);
 }
+

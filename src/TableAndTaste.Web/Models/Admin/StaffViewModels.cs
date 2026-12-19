@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace TableAndTaste.Web.Models.Admin;
 
@@ -70,3 +70,4 @@ public sealed class InviteStaffViewModel
 public sealed record RoleOption(Guid Id, string Name);
 
 public sealed record BranchOption(Guid Id, string Name, string Code);
+

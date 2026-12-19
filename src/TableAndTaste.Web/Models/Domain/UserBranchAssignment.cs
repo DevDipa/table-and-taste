@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Identity;
+﻿using TableAndTaste.Web.Models.Identity;
 
 namespace TableAndTaste.Web.Models.Domain;
 
@@ -13,3 +13,4 @@ public class UserBranchAssignment
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public Guid? CreatedByUserId { get; set; }
 }
+

@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class MenuItemModifierGroup
 {
@@ -13,3 +13,4 @@ public class MenuItemModifierGroup
     public ICollection<MenuItemModifierOption> Options { get; set; } =
         new List<MenuItemModifierOption>();
 }
+

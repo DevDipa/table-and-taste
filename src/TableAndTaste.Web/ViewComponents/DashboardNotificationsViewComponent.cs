@@ -42,6 +42,38 @@ public sealed class DashboardNotificationsViewComponent : ViewComponent
         var items = new List<DashboardNotification>();
         var branchId = workspace.Branch.Id;
         var timeZone = workspace.Organization.TimeZone;
+        var isOwner = HttpContext.User.IsInRole(Roles.RestaurantOwnerAdmin);
+
+        var canViewReservations = (await _authorizationService.AuthorizeAsync(HttpContext.User, Permissions.Reservations.Read)).Succeeded;
+        if (canViewReservations)
+        {
+            var reservationQuery = _dbContext.Reservations
+                .AsNoTracking()
+                .Include(r => r.Branch)
+                .Where(r => r.OrganizationId == workspace.Organization.Id && r.Status == ReservationStatus.Pending);
+
+            reservationQuery = isOwner ? reservationQuery : reservationQuery.Where(r => r.BranchId == branchId);
+
+            var reservations = await reservationQuery
+                .OrderBy(r => r.RequestedAtUtc)
+                .Take(5)
+                .ToListAsync(cancellationToken);
+
+            foreach (var reservation in reservations)
+            {
+                var requestedLocal = RestaurantTime.ToLocal(reservation.RequestedAtUtc, timeZone).ToString("MMM d, h:mm tt");
+                var branchLabel = isOwner && reservation.BranchId != branchId ? $" ({reservation.Branch.Name})" : string.Empty;
+                items.Add(new DashboardNotification
+                {
+                    Title = "New reservation",
+                    Detail = $"{reservation.GuestName}{branchLabel} - {reservation.PartySize} guests - {requestedLocal}",
+                    Icon = "calendar-event",
+                    Tone = "red",
+                    Url = Url.Action("Details", "Reservations", new { area = "Admin", id = reservation.Id }) ?? "#",
+                    TimeLabel = RestaurantTime.Relative(reservation.CreatedAtUtc)
+                });
+            }
+        }
 
         var canViewService = (await _authorizationService.AuthorizeAsync(HttpContext.User, Permissions.Floor.Read)).Succeeded;
         if (canViewService)
@@ -52,7 +84,7 @@ public sealed class DashboardNotificationsViewComponent : ViewComponent
                 .Where(r => r.BranchId == branchId &&
                             (r.Status == ServiceRequestStatus.Open || r.Status == ServiceRequestStatus.Acknowledged))
                 .OrderBy(r => r.CreatedAtUtc)
-                .Take(6)
+                .Take(5)
                 .ToListAsync(cancellationToken);
 
             foreach (var request in requests)
@@ -84,7 +116,7 @@ public sealed class DashboardNotificationsViewComponent : ViewComponent
                             i.Order.Status != OrderStatus.Completed &&
                             i.Order.Status != OrderStatus.Cancelled)
                 .OrderBy(i => i.CreatedAtUtc)
-                .Take(5)
+                .Take(4)
                 .ToListAsync(cancellationToken);
 
             foreach (var item in readyItems)
@@ -102,38 +134,22 @@ public sealed class DashboardNotificationsViewComponent : ViewComponent
             }
         }
 
-        var canViewOrders = (await _authorizationService.AuthorizeAsync(HttpContext.User, Permissions.Orders.Read)).Succeeded;
-        if (canViewOrders && !canViewService)
-        {
-            // lightweight fallback: show count context only via items already collected; nothing extra
-        }
-
-        // Sort newest-feeling by recency label is not reliable; keep service-then-kitchen, cap.
         model.Items = items.Take(8).ToList();
-        model.Count = model.Items.Count;
 
-        // Also include total open request count for dot meaning when we capped the list.
-        if (canViewService)
-        {
-            var openCount = await _dbContext.ServiceRequests
-                .CountAsync(r => r.BranchId == branchId &&
-                                 (r.Status == ServiceRequestStatus.Open || r.Status == ServiceRequestStatus.Acknowledged),
-                    cancellationToken);
-            var readyCount = canViewKitchen
-                ? await _dbContext.OrderItems.CountAsync(i => i.Order.BranchId == branchId &&
-                                                             i.Status == OrderItemStatus.Ready &&
-                                                             i.Order.Status != OrderStatus.Completed &&
-                                                             i.Order.Status != OrderStatus.Cancelled, cancellationToken)
-                : 0;
-            model.Count = openCount + readyCount;
-        }
-        else if (canViewKitchen)
-        {
-            model.Count = await _dbContext.OrderItems.CountAsync(i => i.Order.BranchId == branchId &&
-                                                                      i.Status == OrderItemStatus.Ready &&
-                                                                      i.Order.Status != OrderStatus.Completed &&
-                                                                      i.Order.Status != OrderStatus.Cancelled, cancellationToken);
-        }
+        var reservationCountQuery = _dbContext.Reservations.Where(r => r.OrganizationId == workspace.Organization.Id && r.Status == ReservationStatus.Pending);
+        reservationCountQuery = isOwner ? reservationCountQuery : reservationCountQuery.Where(r => r.BranchId == branchId);
+        var reservationCount = canViewReservations ? await reservationCountQuery.CountAsync(cancellationToken) : 0;
+        var openServiceCount = canViewService
+            ? await _dbContext.ServiceRequests.CountAsync(r => r.BranchId == branchId &&
+                                                             (r.Status == ServiceRequestStatus.Open || r.Status == ServiceRequestStatus.Acknowledged), cancellationToken)
+            : 0;
+        var readyCount = canViewKitchen
+            ? await _dbContext.OrderItems.CountAsync(i => i.Order.BranchId == branchId &&
+                                                         i.Status == OrderItemStatus.Ready &&
+                                                         i.Order.Status != OrderStatus.Completed &&
+                                                         i.Order.Status != OrderStatus.Cancelled, cancellationToken)
+            : 0;
+        model.Count = reservationCount + openServiceCount + readyCount;
 
         return View(model);
     }

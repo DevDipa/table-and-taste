@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using TableAndTaste.Web.Authorization;
 
 namespace TableAndTaste.Web.Services;
@@ -12,7 +12,7 @@ public sealed class BranchScopeService
             return false;
         }
 
-        if (user.IsInRole(Roles.PlatformSuperAdmin) || user.IsInRole(Roles.RestaurantOwnerAdmin))
+        if (user.IsInRole(Roles.RestaurantOwnerAdmin) || user.IsInRole(Roles.RestaurantOwnerAdmin))
         {
             return true;
         }
@@ -31,8 +31,9 @@ public sealed class BranchScopeService
 
     public bool HasAnyBranchAccess(ClaimsPrincipal user)
     {
-        return user.IsInRole(Roles.PlatformSuperAdmin)
+        return user.IsInRole(Roles.RestaurantOwnerAdmin)
             || user.IsInRole(Roles.RestaurantOwnerAdmin)
             || user.HasClaim(claim => claim.Type == AppClaimTypes.BranchId);
     }
 }
+

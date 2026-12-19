@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public enum BranchAssignmentType
 {
@@ -6,3 +6,4 @@ public enum BranchAssignmentType
     Operator = 2,
     ReadOnly = 3
 }
+

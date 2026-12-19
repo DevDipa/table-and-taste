@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TableAndTaste.Web.Models.Domain;
 using TableAndTaste.Web.Models.Identity;
@@ -29,6 +29,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<OrderItemModifier> OrderItemModifiers => Set<OrderItemModifier>();
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -311,13 +312,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
         {
             entity.Property(request => request.Type)
                 .HasConversion<string>()
-                .HasMaxLength(32)
+                .HasMaxLength(24)
                 .IsRequired();
             entity.Property(request => request.Status)
                 .HasConversion<string>()
                 .HasMaxLength(24)
                 .IsRequired();
-            entity.Property(request => request.Notes).HasMaxLength(600);
+            entity.Property(request => request.Notes).HasMaxLength(1000);
             entity.HasIndex(request => new { request.BranchId, request.Status, request.CreatedAtUtc });
             entity.HasOne(request => request.Organization)
                 .WithMany()
@@ -330,15 +331,63 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
             entity.HasOne(request => request.DiningTable)
                 .WithMany()
                 .HasForeignKey(request => request.DiningTableId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
             entity.HasOne(request => request.Order)
-                .WithMany(order => order.ServiceRequests)
+                .WithMany()
                 .HasForeignKey(request => request.OrderId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
             entity.HasOne(request => request.ResolvedByUser)
                 .WithMany()
                 .HasForeignKey(request => request.ResolvedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
+        builder.Entity<Reservation>(entity =>
+        {
+            entity.Property(reservation => reservation.Source)
+                .HasConversion<string>()
+                .HasMaxLength(24)
+                .IsRequired();
+            entity.Property(reservation => reservation.Status)
+                .HasConversion<string>()
+                .HasMaxLength(24)
+                .IsRequired();
+            entity.Property(reservation => reservation.GuestName).HasMaxLength(200).IsRequired();
+            entity.Property(reservation => reservation.GuestEmail).HasMaxLength(320).IsRequired();
+            entity.Property(reservation => reservation.GuestPhone).HasMaxLength(40);
+            entity.Property(reservation => reservation.Occasion).HasMaxLength(120);
+            entity.Property(reservation => reservation.Notes).HasMaxLength(2000);
+            entity.Property(reservation => reservation.StaffNotes).HasMaxLength(2000);
+            entity.Property(reservation => reservation.CloseReason).HasMaxLength(500);
+            entity.Property(reservation => reservation.LastEmailType).HasMaxLength(80);
+            entity.HasIndex(reservation => new { reservation.OrganizationId, reservation.BranchId, reservation.Status, reservation.RequestedAtUtc });
+            entity.HasIndex(reservation => new { reservation.BranchId, reservation.CreatedAtUtc });
+            entity.HasIndex(reservation => reservation.GuestEmail);
+            entity.HasOne(reservation => reservation.Organization)
+                .WithMany()
+                .HasForeignKey(reservation => reservation.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(reservation => reservation.Branch)
+                .WithMany()
+                .HasForeignKey(reservation => reservation.BranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(reservation => reservation.DiningTable)
+                .WithMany()
+                .HasForeignKey(reservation => reservation.DiningTableId)
+                .OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(reservation => reservation.AcknowledgedByUser)
+                .WithMany()
+                .HasForeignKey(reservation => reservation.AcknowledgedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(reservation => reservation.ConfirmedByUser)
+                .WithMany()
+                .HasForeignKey(reservation => reservation.ConfirmedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(reservation => reservation.ClosedByUser)
+                .WithMany()
+                .HasForeignKey(reservation => reservation.ClosedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
+

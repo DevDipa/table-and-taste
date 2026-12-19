@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Identity;
+﻿using TableAndTaste.Web.Models.Identity;
 
 namespace TableAndTaste.Web.Models.Domain;
 
@@ -9,3 +9,4 @@ public class RolePermission
     public Guid PermissionId { get; set; }
     public Permission Permission { get; set; } = null!;
 }
+

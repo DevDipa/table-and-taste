@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -101,7 +101,7 @@ public class StaffController : Controller
             .OfType<ApplicationRole>()
             .FirstOrDefaultAsync(
                 candidate => candidate.Id == model.RoleId &&
-                             candidate.Name != Roles.PlatformSuperAdmin,
+                             candidate.Name != Roles.RestaurantOwnerAdmin,
                 cancellationToken);
 
         if (role is null)
@@ -459,7 +459,7 @@ public class StaffController : Controller
     {
         model.Roles = await _dbContext.Roles
             .OfType<ApplicationRole>()
-            .Where(role => role.Name != Roles.PlatformSuperAdmin)
+            .Where(role => role.Name != Roles.RestaurantOwnerAdmin)
             .OrderBy(role => role.Name)
             .Select(role => new RoleOption(role.Id, role.Name!))
             .ToListAsync(cancellationToken);
@@ -501,3 +501,4 @@ public class StaffController : Controller
     }
 
 }
+

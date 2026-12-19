@@ -1,4 +1,4 @@
-@inject TableAndTaste.Web.Services.CurrentRestaurant Restaurant
+﻿@inject TableAndTaste.Web.Services.CurrentRestaurant Restaurant
 @{
     var pageTitle = ViewData["Title"] as string ?? "Overview";
     var fullName = User.FindFirstValue(AppClaimTypes.FullName)
@@ -11,8 +11,7 @@
     var roleName = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).FirstOrDefault() ?? "Staff";
     var roleLabel = roleName switch
     {
-        Roles.RestaurantOwnerAdmin => "Owner / Admin",
-        Roles.PlatformSuperAdmin => "Platform Admin",
+        Roles.RestaurantOwnerAdmin => "Owner",
         Roles.RegionalManager => "Regional Manager",
         Roles.BranchManager => "Branch Manager",
         Roles.KitchenStaff => "Kitchen Staff",
@@ -108,3 +107,4 @@
         </div>
     </div>
 </header>
+

@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Data.MasterData;
+﻿namespace TableAndTaste.Web.Data.MasterData;
 
 public sealed class MasterDataFile
 {
@@ -64,3 +64,4 @@ public sealed class MasterTable
     public string Zone { get; set; } = "Ground Floor";
     public int Seats { get; set; } = 4;
 }
+

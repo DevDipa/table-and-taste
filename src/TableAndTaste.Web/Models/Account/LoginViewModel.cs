@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace TableAndTaste.Web.Models.Account;
 
@@ -19,3 +19,4 @@ public class LoginViewModel
 
     public string? ReturnUrl { get; set; }
 }
+

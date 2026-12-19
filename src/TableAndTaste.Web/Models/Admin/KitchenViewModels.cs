@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Domain;
+﻿using TableAndTaste.Web.Models.Domain;
 
 namespace TableAndTaste.Web.Models.Admin;
 
@@ -27,3 +27,4 @@ public class KitchenItemViewModel
     public DateTime CreatedAtUtc { get; set; }
     public string AgeLabel { get; set; } = string.Empty;
 }
+

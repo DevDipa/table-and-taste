@@ -754,3 +754,4 @@ namespace TableAndTaste.Web.Data.Migrations
         }
     }
 }
+

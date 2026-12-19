@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class Branch
 {
@@ -14,3 +14,4 @@ public class Branch
     public ICollection<UserBranchAssignment> UserAssignments { get; set; } = new List<UserBranchAssignment>();
     public ICollection<StaffInvitationBranch> InvitationBranches { get; set; } = new List<StaffInvitationBranch>();
 }
+

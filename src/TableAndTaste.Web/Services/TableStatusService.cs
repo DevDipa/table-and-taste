@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using TableAndTaste.Web.Data;
 using TableAndTaste.Web.Models.Domain;
 
@@ -133,3 +133,4 @@ public sealed class TableStatusService
         return TableStatusResult.Success(table, true);
     }
 }
+

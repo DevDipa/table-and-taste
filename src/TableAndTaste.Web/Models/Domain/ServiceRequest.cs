@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Identity;
+﻿using TableAndTaste.Web.Models.Identity;
 
 namespace TableAndTaste.Web.Models.Domain;
 
@@ -22,3 +22,4 @@ public class ServiceRequest
     public Guid? ResolvedByUserId { get; set; }
     public ApplicationUser? ResolvedByUser { get; set; }
 }
+

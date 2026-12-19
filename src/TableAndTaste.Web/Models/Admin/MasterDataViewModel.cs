@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Services;
+﻿using TableAndTaste.Web.Services;
 
 namespace TableAndTaste.Web.Models.Admin;
 
@@ -9,3 +9,4 @@ public class MasterDataViewModel
     public string? Error { get; set; }
     public DateTime? FileModifiedUtc { get; set; }
 }
+

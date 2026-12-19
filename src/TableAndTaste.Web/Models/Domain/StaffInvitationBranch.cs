@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class StaffInvitationBranch
 {
@@ -7,3 +7,4 @@ public class StaffInvitationBranch
     public Guid BranchId { get; set; }
     public Branch Branch { get; set; } = null!;
 }
+

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace TableAndTaste.Web.Models.Account;
 
@@ -9,3 +9,4 @@ public class ForgotPasswordViewModel
     [Display(Name = "Email address")]
     public string Email { get; set; } = string.Empty;
 }
+

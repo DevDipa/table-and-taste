@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Identity;
+﻿using TableAndTaste.Web.Models.Identity;
 
 namespace TableAndTaste.Web.Models.Domain;
 
@@ -19,3 +19,4 @@ public class StaffInvitation
     public string Status { get; set; } = "Pending";
     public ICollection<StaffInvitationBranch> Branches { get; set; } = new List<StaffInvitationBranch>();
 }
+

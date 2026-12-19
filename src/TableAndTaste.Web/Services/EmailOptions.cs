@@ -94,3 +94,4 @@ public sealed class SmtpEmailOptions
 
     public bool UseStartTls { get; set; } = true;
 }
+

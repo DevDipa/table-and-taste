@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class AuditLog
 {
@@ -15,3 +15,4 @@ public class AuditLog
     public string Outcome { get; set; } = "Success";
     public string? DetailsJson { get; set; }
 }
+

@@ -1,12 +1,14 @@
 ﻿@{
     ViewData["Title"] = "Message sent";
+    var notice = TempData["ContactNotice"] as string ?? "We received your request and will reply by email shortly.";
 }
 
 <section class="tt-section">
   <div class="container-xl" style="max-width: 760px;">
     <span class="tt-eyebrow">Thank you</span>
-    <h1 class="tt-heading mb-3">Your message is on its way.</h1>
-    <p class="tt-lead mb-4">We received your request and will reply by email shortly.</p>
+    <h1 class="tt-heading mb-3">Your request is in.</h1>
+    <p class="tt-lead mb-4">@notice</p>
     <a class="btn-tt-primary" asp-controller="Home" asp-action="Index">Back to the restaurant</a>
   </div>
 </section>
+

@@ -659,6 +659,123 @@ namespace TableAndTaste.Web.Data.Migrations
                     b.ToTable("Permissions");
                 });
 
+            modelBuilder.Entity("TableAndTaste.Web.Models.Domain.Reservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AcknowledgedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AcknowledgedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CloseReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ClosedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ClosedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ConfirmedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ConfirmedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DiningTableId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GuestEmail")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("GuestName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("GuestPhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("HoldDurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LastEmailSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastEmailType")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Occasion")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PartySize")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RespondedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<string>("StaffNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcknowledgedByUserId");
+
+                    b.HasIndex("ClosedByUserId");
+
+                    b.HasIndex("ConfirmedByUserId");
+
+                    b.HasIndex("DiningTableId");
+
+                    b.HasIndex("GuestEmail");
+
+                    b.HasIndex("BranchId", "CreatedAtUtc");
+
+                    b.HasIndex("OrganizationId", "BranchId", "Status", "RequestedAtUtc");
+
+                    b.ToTable("Reservations");
+                });
+
             modelBuilder.Entity("TableAndTaste.Web.Models.Domain.RestaurantOrganization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -752,10 +869,13 @@ namespace TableAndTaste.Web.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("Notes")
-                        .HasMaxLength(600)
-                        .HasColumnType("character varying(600)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("OrderId1")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("OrganizationId")
@@ -774,14 +894,16 @@ namespace TableAndTaste.Web.Data.Migrations
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("DiningTableId");
 
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("OrderId1");
 
                     b.HasIndex("OrganizationId");
 
@@ -1207,6 +1329,53 @@ namespace TableAndTaste.Web.Data.Migrations
                     b.Navigation("OrderItem");
                 });
 
+            modelBuilder.Entity("TableAndTaste.Web.Models.Domain.Reservation", b =>
+                {
+                    b.HasOne("TableAndTaste.Web.Models.Identity.ApplicationUser", "AcknowledgedByUser")
+                        .WithMany()
+                        .HasForeignKey("AcknowledgedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TableAndTaste.Web.Models.Domain.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TableAndTaste.Web.Models.Identity.ApplicationUser", "ClosedByUser")
+                        .WithMany()
+                        .HasForeignKey("ClosedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TableAndTaste.Web.Models.Identity.ApplicationUser", "ConfirmedByUser")
+                        .WithMany()
+                        .HasForeignKey("ConfirmedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TableAndTaste.Web.Models.Domain.DiningTable", "DiningTable")
+                        .WithMany()
+                        .HasForeignKey("DiningTableId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TableAndTaste.Web.Models.Domain.RestaurantOrganization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AcknowledgedByUser");
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("ClosedByUser");
+
+                    b.Navigation("ConfirmedByUser");
+
+                    b.Navigation("DiningTable");
+
+                    b.Navigation("Organization");
+                });
+
             modelBuilder.Entity("TableAndTaste.Web.Models.Domain.RolePermission", b =>
                 {
                     b.HasOne("TableAndTaste.Web.Models.Domain.Permission", "Permission")
@@ -1237,12 +1406,16 @@ namespace TableAndTaste.Web.Data.Migrations
                     b.HasOne("TableAndTaste.Web.Models.Domain.DiningTable", "DiningTable")
                         .WithMany()
                         .HasForeignKey("DiningTableId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("TableAndTaste.Web.Models.Domain.Order", "Order")
-                        .WithMany("ServiceRequests")
+                        .WithMany()
                         .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TableAndTaste.Web.Models.Domain.Order", null)
+                        .WithMany("ServiceRequests")
+                        .HasForeignKey("OrderId1");
 
                     b.HasOne("TableAndTaste.Web.Models.Domain.RestaurantOrganization", "Organization")
                         .WithMany()
@@ -1402,3 +1575,4 @@ namespace TableAndTaste.Web.Data.Migrations
         }
     }
 }
+

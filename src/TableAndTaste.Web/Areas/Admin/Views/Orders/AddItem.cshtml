@@ -1,4 +1,4 @@
-@model AddOrderItemViewModel
+﻿@model AddOrderItemViewModel
 @{
     ViewData["Title"] = $"Add {Model.ItemName}";
     var modifierTotal = Model.SelectedOptionIds.Count == 0
@@ -166,3 +166,4 @@
         })();
     </script>
 }
+

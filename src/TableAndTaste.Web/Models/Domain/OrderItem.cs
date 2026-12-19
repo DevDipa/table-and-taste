@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class OrderItem
 {
@@ -18,3 +18,4 @@ public class OrderItem
     public DateTime? UpdatedAtUtc { get; set; }
     public ICollection<OrderItemModifier> Modifiers { get; set; } = new List<OrderItemModifier>();
 }
+

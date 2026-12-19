@@ -16,3 +16,4 @@ public sealed class DashboardNotificationsViewModel
     public IReadOnlyList<DashboardNotification> Items { get; set; } = [];
     public bool HasNotifications => Count > 0;
 }
+

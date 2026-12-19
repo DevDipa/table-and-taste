@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using TableAndTaste.Web.Authorization;
 using TableAndTaste.Web.Data;
@@ -37,7 +37,7 @@ public sealed class CurrentRestaurant
             return organizationId;
         }
 
-        if (user.IsInRole(Roles.PlatformSuperAdmin))
+        if (user.IsInRole(Roles.RestaurantOwnerAdmin))
         {
             return await _dbContext.RestaurantOrganizations
                 .OrderBy(organization => organization.CreatedAtUtc)
@@ -108,7 +108,7 @@ public sealed class CurrentRestaurant
             .OrderBy(branch => branch.CreatedAtUtc)
             .ToListAsync(cancellationToken);
 
-        if (user.IsInRole(Roles.PlatformSuperAdmin) || user.IsInRole(Roles.RestaurantOwnerAdmin))
+        if (user.IsInRole(Roles.RestaurantOwnerAdmin))
         {
             return branches;
         }
@@ -123,7 +123,7 @@ public sealed class CurrentRestaurant
 
     private static bool CanAccessSelectedBranch(ClaimsPrincipal user, Guid branchId)
     {
-        if (user.IsInRole(Roles.PlatformSuperAdmin) || user.IsInRole(Roles.RestaurantOwnerAdmin))
+        if (user.IsInRole(Roles.RestaurantOwnerAdmin))
         {
             return true;
         }
@@ -131,3 +131,4 @@ public sealed class CurrentRestaurant
         return user.HasClaim(AppClaimTypes.BranchId, branchId.ToString());
     }
 }
+
