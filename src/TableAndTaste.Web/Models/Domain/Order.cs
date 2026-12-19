@@ -22,12 +22,17 @@ public class Order
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAtUtc { get; set; }
     public DateTime? SentToKitchenAtUtc { get; set; }
+    public DateTime? SentToBillingAtUtc { get; set; }
+    public Guid? SentToBillingByUserId { get; set; }
+    public ApplicationUser? SentToBillingByUser { get; set; }
     public DateTime? CompletedAtUtc { get; set; }
     public DateTime? CancelledAtUtc { get; set; }
     public decimal Subtotal { get; set; }
     public decimal TaxAmount { get; set; }
     public decimal TotalAmount { get; set; }
+    public uint RowVersion { get; set; }
     public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
     public ICollection<ServiceRequest> ServiceRequests { get; set; } = new List<ServiceRequest>();
+    public Bill? Bill { get; set; }
 }
 

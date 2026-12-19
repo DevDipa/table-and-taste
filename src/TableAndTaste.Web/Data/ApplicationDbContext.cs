@@ -30,6 +30,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     public DbSet<OrderItemModifier> OrderItemModifiers => Set<OrderItemModifier>();
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<BillingPolicy> BillingPolicies => Set<BillingPolicy>();
+    public DbSet<Bill> Bills => Set<Bill>();
+    public DbSet<BillLine> BillLines => Set<BillLine>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Refund> Refunds => Set<Refund>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -231,6 +236,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
             entity.Property(table => table.QrTokenEncrypted).HasMaxLength(512);
             entity.HasIndex(table => new { table.BranchId, table.Label }).IsUnique();
             entity.HasIndex(table => table.QrTokenHash).IsUnique();
+            entity.Property(table => table.RowVersion).ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
             entity.HasOne(table => table.Branch)
                 .WithMany()
                 .HasForeignKey(table => table.BranchId)
@@ -257,6 +263,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
             entity.HasIndex(order => order.OrderNumber).IsUnique();
             entity.HasIndex(order => new { order.OrganizationId, order.BranchId, order.Status, order.CreatedAtUtc });
             entity.HasIndex(order => new { order.BranchId, order.CreatedAtUtc });
+            entity.HasIndex(order => new { order.OrganizationId, order.BranchId, order.Status, order.SentToBillingAtUtc });
+            entity.Property(order => order.RowVersion).ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
             entity.HasOne(order => order.Organization)
                 .WithMany()
                 .HasForeignKey(order => order.OrganizationId)
@@ -272,6 +280,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
             entity.HasOne(order => order.CreatedByUser)
                 .WithMany()
                 .HasForeignKey(order => order.CreatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(order => order.SentToBillingByUser)
+                .WithMany()
+                .HasForeignKey(order => order.SentToBillingByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
@@ -386,6 +398,200 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
             entity.HasOne(reservation => reservation.ClosedByUser)
                 .WithMany()
                 .HasForeignKey(reservation => reservation.ClosedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<BillingPolicy>(entity =>
+        {
+            entity.Property(policy => policy.TaxRate).HasPrecision(5, 4);
+            entity.Property(policy => policy.ServiceChargeRate).HasPrecision(5, 4);
+            entity.Property(policy => policy.TaxLabel).HasMaxLength(80).IsRequired();
+            entity.Property(policy => policy.ServiceChargeLabel).HasMaxLength(80).IsRequired();
+            entity.Property(policy => policy.PanVatNumber).HasMaxLength(80);
+            entity.Property(policy => policy.VatOffice).HasMaxLength(160);
+            entity.Property(policy => policy.ReceiptFooter).HasMaxLength(300).IsRequired();
+            entity.HasIndex(policy => policy.OrganizationId).IsUnique();
+            entity.HasOne(policy => policy.Organization)
+                .WithMany()
+                .HasForeignKey(policy => policy.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(policy => policy.UpdatedByUser)
+                .WithMany()
+                .HasForeignKey(policy => policy.UpdatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Bill>(entity =>
+        {
+            entity.Property(bill => bill.BillNumber).HasMaxLength(64).IsRequired();
+            entity.Property(bill => bill.Status)
+                .HasConversion<string>()
+                .HasMaxLength(24)
+                .IsRequired();
+            entity.Property(bill => bill.Currency).HasMaxLength(8).IsRequired();
+            entity.Property(bill => bill.Subtotal).HasPrecision(12, 2);
+            entity.Property(bill => bill.DiscountAmount).HasPrecision(12, 2);
+            entity.Property(bill => bill.TaxableAmount).HasPrecision(12, 2);
+            entity.Property(bill => bill.TaxRate).HasPrecision(5, 4);
+            entity.Property(bill => bill.TaxAmount).HasPrecision(12, 2);
+            entity.Property(bill => bill.ServiceCharge).HasPrecision(12, 2);
+            entity.Property(bill => bill.GrandTotal).HasPrecision(12, 2);
+            entity.Property(bill => bill.TaxLabel).HasMaxLength(80).IsRequired();
+            entity.Property(bill => bill.ServiceChargeLabel).HasMaxLength(80).IsRequired();
+            entity.Property(bill => bill.PanVatNumber).HasMaxLength(80);
+            entity.Property(bill => bill.VatOffice).HasMaxLength(160);
+            entity.Property(bill => bill.ReceiptFooter).HasMaxLength(300).IsRequired();
+            entity.Property(bill => bill.Notes).HasMaxLength(1000);
+            entity.Property(bill => bill.VoidReason).HasMaxLength(500);
+            entity.HasIndex(bill => new { bill.OrganizationId, bill.OrderId }).IsUnique();
+            entity.HasIndex(bill => new { bill.OrganizationId, bill.BranchId, bill.BillNumber }).IsUnique();
+            entity.HasIndex(bill => new { bill.OrganizationId, bill.BranchId, bill.Sequence }).IsUnique();
+            entity.HasIndex(bill => new { bill.OrganizationId, bill.BranchId, bill.Status, bill.CreatedAtUtc });
+            entity.HasIndex(bill => new { bill.BranchId, bill.SettledAtUtc });
+            entity.Property(bill => bill.RowVersion).ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
+            entity.HasOne(bill => bill.Organization)
+                .WithMany()
+                .HasForeignKey(bill => bill.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(bill => bill.Branch)
+                .WithMany()
+                .HasForeignKey(bill => bill.BranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(bill => bill.Order)
+                .WithOne(order => order.Bill)
+                .HasForeignKey<Bill>(bill => bill.OrderId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(bill => bill.CreatedByUser)
+                .WithMany()
+                .HasForeignKey(bill => bill.CreatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(bill => bill.SettledByUser)
+                .WithMany()
+                .HasForeignKey(bill => bill.SettledByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(bill => bill.VoidedByUser)
+                .WithMany()
+                .HasForeignKey(bill => bill.VoidedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<BillLine>(entity =>
+        {
+            entity.Property(line => line.Name).HasMaxLength(200).IsRequired();
+            entity.Property(line => line.UnitPrice).HasPrecision(12, 2);
+            entity.Property(line => line.ModifierTotal).HasPrecision(12, 2);
+            entity.Property(line => line.LineTotal).HasPrecision(12, 2);
+            entity.Property(line => line.ModifierDetails).HasMaxLength(1000);
+            entity.Property(line => line.Notes).HasMaxLength(500);
+            entity.HasIndex(line => line.BillId);
+            entity.HasOne(line => line.Bill)
+                .WithMany(bill => bill.Lines)
+                .HasForeignKey(line => line.BillId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<OrderItem>()
+                .WithMany()
+                .HasForeignKey(line => line.OrderItemId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Payment>(entity =>
+        {
+            entity.Property(payment => payment.Method)
+                .HasConversion<string>()
+                .HasMaxLength(24)
+                .IsRequired();
+            entity.Property(payment => payment.Status)
+                .HasConversion<string>()
+                .HasMaxLength(24)
+                .IsRequired();
+            entity.Property(payment => payment.Amount).HasPrecision(12, 2);
+            entity.Property(payment => payment.CashReceived).HasPrecision(12, 2);
+            entity.Property(payment => payment.ChangeReturned).HasPrecision(12, 2);
+            entity.Property(payment => payment.Provider).HasMaxLength(64);
+            entity.Property(payment => payment.ProviderDetail).HasMaxLength(120);
+            entity.Property(payment => payment.TransactionReference).HasMaxLength(128);
+            entity.Property(payment => payment.IdempotencyKey).HasMaxLength(128);
+            entity.Property(payment => payment.Notes).HasMaxLength(500);
+            entity.HasIndex(payment => new { payment.BillId, payment.Status });
+            entity.HasIndex(payment => new { payment.OrganizationId, payment.BranchId, payment.Status, payment.ReceivedAtUtc });
+            entity.HasIndex(payment => new { payment.OrganizationId, payment.BranchId, payment.IdempotencyKey })
+                .IsUnique()
+                .HasFilter("\"IdempotencyKey\" IS NOT NULL");
+            entity.HasIndex(payment => new
+                {
+                    payment.OrganizationId,
+                    payment.BranchId,
+                    payment.Provider,
+                    payment.TransactionReference
+                })
+                .IsUnique()
+                .HasFilter("\"Provider\" IS NOT NULL AND \"TransactionReference\" IS NOT NULL");
+            entity.Property(payment => payment.RowVersion).ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
+            entity.HasOne(payment => payment.Bill)
+                .WithMany(bill => bill.Payments)
+                .HasForeignKey(payment => payment.BillId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(payment => payment.Organization)
+                .WithMany()
+                .HasForeignKey(payment => payment.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(payment => payment.Branch)
+                .WithMany()
+                .HasForeignKey(payment => payment.BranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(payment => payment.ReceivedByUser)
+                .WithMany()
+                .HasForeignKey(payment => payment.ReceivedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(payment => payment.VerifiedByUser)
+                .WithMany()
+                .HasForeignKey(payment => payment.VerifiedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Refund>(entity =>
+        {
+            entity.Property(refund => refund.Amount).HasPrecision(12, 2);
+            entity.Property(refund => refund.Method)
+                .HasConversion<string>()
+                .HasMaxLength(24)
+                .IsRequired();
+            entity.Property(refund => refund.Status)
+                .HasConversion<string>()
+                .HasMaxLength(24)
+                .IsRequired();
+            entity.Property(refund => refund.Reason).HasMaxLength(500).IsRequired();
+            entity.Property(refund => refund.Reference).HasMaxLength(128);
+            entity.Property(refund => refund.IdempotencyKey).HasMaxLength(128);
+            entity.HasIndex(refund => refund.BillId);
+            entity.HasIndex(refund => refund.PaymentId);
+            entity.HasIndex(refund => new { refund.OrganizationId, refund.BranchId, refund.IdempotencyKey })
+                .IsUnique()
+                .HasFilter("\"IdempotencyKey\" IS NOT NULL");
+            entity.HasIndex(refund => new { refund.OrganizationId, refund.BranchId, refund.CompletedAtUtc });
+            entity.HasOne(refund => refund.Organization)
+                .WithMany()
+                .HasForeignKey(refund => refund.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(refund => refund.Branch)
+                .WithMany()
+                .HasForeignKey(refund => refund.BranchId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(refund => refund.Bill)
+                .WithMany(bill => bill.Refunds)
+                .HasForeignKey(refund => refund.BillId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(refund => refund.Payment)
+                .WithMany(payment => payment.Refunds)
+                .HasForeignKey(refund => refund.PaymentId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(refund => refund.InitiatedByUser)
+                .WithMany()
+                .HasForeignKey(refund => refund.InitiatedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(refund => refund.AuthorizedByUser)
+                .WithMany()
+                .HasForeignKey(refund => refund.AuthorizedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

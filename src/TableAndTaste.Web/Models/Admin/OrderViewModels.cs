@@ -83,6 +83,9 @@ public class OrderDetailsViewModel
     public string CreatedLocal { get; set; } = string.Empty;
     public DateTime? SentToKitchenAtUtc { get; set; }
     public string? SentToKitchenLocal { get; set; }
+    public DateTime? SentToBillingAtUtc { get; set; }
+    public string? SentToBillingLocal { get; set; }
+    public string? SentToBillingByName { get; set; }
     public List<OrderItemViewModel> Items { get; set; } = new();
     public decimal Subtotal { get; set; }
     public decimal TaxAmount { get; set; }
@@ -91,7 +94,7 @@ public class OrderDetailsViewModel
     public bool CanEditItems { get; set; }
     public bool CanSendToKitchen { get; set; }
     public bool CanMarkServed { get; set; }
-    public bool CanComplete { get; set; }
+    public bool CanSendToBilling { get; set; }
     public bool CanCancel { get; set; }
     public string BranchName { get; set; } = string.Empty;
     public List<MenuCategoryPickerViewModel> Menu { get; set; } = new();

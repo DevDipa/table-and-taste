@@ -24,6 +24,29 @@ public sealed class AuditLogService
         string? detailsJson = null,
         CancellationToken cancellationToken = default)
     {
+        StageLog(
+            httpContext,
+            action,
+            entityType,
+            entityId,
+            outcome,
+            organizationId,
+            branchId,
+            detailsJson);
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public void StageLog(
+        HttpContext httpContext,
+        string action,
+        string entityType,
+        string? entityId,
+        string outcome = "Success",
+        Guid? organizationId = null,
+        Guid? branchId = null,
+        string? detailsJson = null)
+    {
         _dbContext.AuditLogs.Add(new AuditLog
         {
             OccurredAtUtc = DateTime.UtcNow,
@@ -38,8 +61,6 @@ public sealed class AuditLogService
             Outcome = outcome,
             DetailsJson = detailsJson
         });
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static Guid? GetUserId(HttpContext httpContext)
