@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -239,3 +239,4 @@ public class InvitationController : Controller
         public static InvitationLookup Invalid(string error) => new(null, null, error);
     }
 }
+

@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models;
+﻿namespace TableAndTaste.Web.Models;
 
 public class HomePageViewModel
 {
@@ -18,3 +18,4 @@ public class FeaturedMenuItemViewModel
     public string? ImagePath { get; set; }
     public bool IsVegetarian { get; set; }
 }
+

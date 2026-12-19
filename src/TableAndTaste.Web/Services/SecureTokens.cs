@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 
 namespace TableAndTaste.Web.Services;
@@ -22,3 +22,4 @@ public static class SecureTokens
         return Convert.ToHexString(bytes);
     }
 }
+

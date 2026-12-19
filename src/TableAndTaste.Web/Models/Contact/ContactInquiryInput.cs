@@ -28,3 +28,4 @@ public sealed class ContactInquiryInput
     [StringLength(100)]
     public string? Website { get; set; }
 }
+

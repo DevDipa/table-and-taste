@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace TableAndTaste.Web.Models.Admin;
 
@@ -163,3 +163,4 @@ public class MenuCategoryEditViewModel
     [Display(Name = "Active on menu")]
     public bool IsActive { get; set; } = true;
 }
+

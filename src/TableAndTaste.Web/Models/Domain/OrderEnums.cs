@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public enum OrderType
 {
@@ -41,3 +41,4 @@ public enum ServiceRequestStatus
     Resolved,
     Cancelled
 }
+

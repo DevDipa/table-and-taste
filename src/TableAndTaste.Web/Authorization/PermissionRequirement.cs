@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace TableAndTaste.Web.Authorization;
 
@@ -11,3 +11,4 @@ public sealed class PermissionRequirement : IAuthorizationRequirement
 
     public string Permission { get; }
 }
+

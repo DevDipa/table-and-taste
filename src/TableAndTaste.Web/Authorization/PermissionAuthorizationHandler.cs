@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace TableAndTaste.Web.Authorization;
 
@@ -13,7 +13,7 @@ public sealed class PermissionAuthorizationHandler : AuthorizationHandler<Permis
             return Task.CompletedTask;
         }
 
-        if (context.User.IsInRole(Roles.PlatformSuperAdmin))
+        if (context.User.IsInRole(Roles.RestaurantOwnerAdmin))
         {
             context.Succeed(requirement);
             return Task.CompletedTask;
@@ -27,3 +27,4 @@ public sealed class PermissionAuthorizationHandler : AuthorizationHandler<Permis
         return Task.CompletedTask;
     }
 }
+

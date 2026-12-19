@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Microsoft.AspNetCore.DataProtection;
 using QRCoder;
 
@@ -70,3 +70,4 @@ public sealed class TableQrService
         return png.GetGraphic(pixelsPerModule);
     }
 }
+

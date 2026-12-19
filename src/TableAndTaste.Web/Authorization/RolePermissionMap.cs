@@ -1,46 +1,12 @@
-namespace TableAndTaste.Web.Authorization;
+﻿namespace TableAndTaste.Web.Authorization;
 
 public static class RolePermissionMap
 {
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> All { get; } =
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
         {
-            [Roles.PlatformSuperAdmin] =
-                Permissions.All.Select(permission => permission.Key).ToArray(),
-
             [Roles.RestaurantOwnerAdmin] =
-            [
-                Permissions.Organization.Read,
-                Permissions.Organization.SettingsManage,
-                Permissions.Organization.BranchesManage,
-                Permissions.Organization.UsersRead,
-                Permissions.Organization.UsersManage,
-                Permissions.Organization.RolesRead,
-                Permissions.Organization.RolesManage,
-                Permissions.Branch.Read,
-                Permissions.Branch.SettingsManage,
-                Permissions.Branch.UsersRead,
-                Permissions.Branch.UsersManage,
-                Permissions.Reservations.Read,
-                Permissions.Reservations.Manage,
-                Permissions.Floor.Read,
-                Permissions.Floor.Manage,
-                Permissions.Orders.Read,
-                Permissions.Orders.Create,
-                Permissions.Orders.Update,
-                Permissions.Kitchen.Read,
-                Permissions.Kitchen.Update,
-                Permissions.Menu.Read,
-                Permissions.Menu.Manage,
-                Permissions.Payments.Read,
-                Permissions.Payments.Manage,
-                Permissions.Payments.Refund,
-                Permissions.Guests.Read,
-                Permissions.Guests.Manage,
-                Permissions.Reports.Read,
-                Permissions.Reports.FinancialRead,
-                Permissions.Audit.Read
-            ],
+                Permissions.All.Select(permission => permission.Key).ToArray(),
 
             [Roles.RegionalManager] =
             [
@@ -176,3 +142,4 @@ public static class RolePermissionMap
             ]
         };
 }
+

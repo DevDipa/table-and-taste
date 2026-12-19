@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Domain;
+﻿using TableAndTaste.Web.Models.Domain;
 
 namespace TableAndTaste.Web.Services;
 
@@ -166,3 +166,4 @@ public static class OrderWorkflow
         };
     }
 }
+

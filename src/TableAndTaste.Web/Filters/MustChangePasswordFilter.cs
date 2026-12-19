@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using TableAndTaste.Web.Authorization;
 
@@ -44,3 +44,4 @@ public sealed class MustChangePasswordFilter : IAsyncActionFilter
             || string.Equals(action, "Login", StringComparison.OrdinalIgnoreCase);
     }
 }
+

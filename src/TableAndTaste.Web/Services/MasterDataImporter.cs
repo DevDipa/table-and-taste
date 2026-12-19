@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TableAndTaste.Web.Data;
 using TableAndTaste.Web.Data.MasterData;
@@ -337,3 +337,4 @@ public sealed class MasterDataImportResult
         $"tables +{TablesCreated}/~{TablesUpdated}, " +
         $"modifier groups +{ModifierGroupsCreated}/~{ModifierGroupsUpdated}";
 }
+

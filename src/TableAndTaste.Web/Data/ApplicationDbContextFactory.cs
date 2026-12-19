@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
 namespace TableAndTaste.Web.Data;
@@ -24,3 +24,4 @@ public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Ap
         return new ApplicationDbContext(options);
     }
 }
+

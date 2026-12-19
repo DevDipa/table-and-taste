@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -157,15 +157,32 @@ public class DashboardController : Controller
         var todaySalesTotal = todaySales.Sum(s => s.TotalAmount);
         var todayCompletedCount = todaySales.Count;
 
+        var canViewReservations = (await _authorizationService.AuthorizeAsync(User, Permissions.Reservations.Read)).Succeeded;
+        var pendingReservations = new List<Reservation>();
+        if (canViewReservations)
+        {
+            pendingReservations = await _dbContext.Reservations
+                .AsNoTracking()
+                .Where(r => r.BranchId == branch.Id && r.Status == ReservationStatus.Pending)
+                .OrderBy(r => r.RequestedAtUtc)
+                .Take(6)
+                .ToListAsync(cancellationToken);
+        }
+
+        var newReservationCount = pendingReservations.Count;
+        var activeReservationCount = newReservationCount;
+
         var model = new DashboardViewModel
         {
             GreetingName = User.FindFirstValue(AppClaimTypes.FullName)
                 ?.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault() ?? "there",
             ServiceDate = localNow.ToString("dddd, dd MMMM yyyy"),
-            ServiceNote = activeOrders.Count == 0
-                ? "No open orders right now. Open the first order of the day when a guest arrives."
-                : $"{activeOrders.Count} order(s) open, {kitchenItems.Count} item(s) in the kitchen queue.",
+            ServiceNote = newReservationCount > 0
+                ? $"{newReservationCount} reservation request(s) need contact for {branch.Name}."
+                : activeOrders.Count == 0
+                    ? "No open orders right now. Open the first order of the day when a guest arrives."
+                    : $"{activeOrders.Count} order(s) open, {kitchenItems.Count} item(s) in the kitchen queue.",
             BranchName = branch.Name,
             LocalTime = localNow.ToString("h:mm tt"),
             CanCreateOrder = (await _authorizationService.AuthorizeAsync(User, Permissions.Orders.Create)).Succeeded,
@@ -173,8 +190,17 @@ public class DashboardController : Controller
             CanViewKitchen = (await _authorizationService.AuthorizeAsync(User, Permissions.Kitchen.Read)).Succeeded,
             CanViewFloor = (await _authorizationService.AuthorizeAsync(User, Permissions.Floor.Read)).Succeeded,
             CanViewServiceRequests = (await _authorizationService.AuthorizeAsync(User, Permissions.Floor.Read)).Succeeded,
+            CanViewReservations = canViewReservations,
+            NewReservationCount = newReservationCount,
+            ActiveReservationCount = activeReservationCount,
             Stats =
             [
+                new DashboardStatViewModel(
+                    "New reservations",
+                    newReservationCount.ToString(),
+                    $"Need contact for {branch.Name}",
+                    "calendar-event",
+                    newReservationCount > 0 ? "red" : "green"),
                 new DashboardStatViewModel(
                     "Orders today",
                     todayOrders.ToString(),
@@ -187,12 +213,6 @@ public class DashboardController : Controller
                     todayCompletedCount == 1 ? "1 completed order" : $"{todayCompletedCount} completed orders",
                     "cash-banknote",
                     "green"),
-                new DashboardStatViewModel(
-                    "Tables occupied",
-                    floor.Occupied.ToString(),
-                    $"of {floor.Total} tables, {floor.Seats} seats",
-                    "armchair",
-                    "teal"),
                 new DashboardStatViewModel(
                     "Kitchen queue",
                     kitchenItems.Count.ToString(),
@@ -208,6 +228,19 @@ public class DashboardController : Controller
                     "bell",
                     serviceRequests.Count == 0 ? "green" : "red")
             ],
+            PendingReservations = pendingReservations.Select(r =>
+            {
+                var requestedLocal = RestaurantTime.ToLocal(r.RequestedAtUtc, timeZoneId).ToString("MMM d, h:mm tt");
+                return new DashboardReservationRowViewModel(
+                    r.Id,
+                    r.GuestName,
+                    r.PartySize,
+                    requestedLocal,
+                    ReservationWorkflow.StatusLabel(r.Status),
+                    ReservationWorkflow.StatusTone(r.Status),
+                    RestaurantTime.Relative(r.CreatedAtUtc),
+                    r.Status == ReservationStatus.Pending);
+            }).ToList(),
             ActiveOrders = activeOrders
                 .Take(8)
                 .Select(order => new DashboardOrderRowViewModel(
@@ -370,3 +403,4 @@ public class DashboardController : Controller
         return ("Activity", "notes", "secondary");
     }
 }
+

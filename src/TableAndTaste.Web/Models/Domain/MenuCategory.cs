@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class MenuCategory
 {
@@ -12,3 +12,4 @@ public class MenuCategory
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public ICollection<MenuItem> Items { get; set; } = new List<MenuItem>();
 }
+

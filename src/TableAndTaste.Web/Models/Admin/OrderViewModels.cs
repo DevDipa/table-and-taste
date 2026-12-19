@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using TableAndTaste.Web.Models.Domain;
 
 namespace TableAndTaste.Web.Models.Admin;
@@ -164,3 +164,4 @@ public sealed record ModifierOptionViewModel(
     decimal PriceDelta,
     bool IsDefault,
     bool IsActive);
+

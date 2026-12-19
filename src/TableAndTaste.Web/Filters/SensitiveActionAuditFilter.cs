@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc.Filters;
+﻿using Microsoft.AspNetCore.Mvc.Filters;
 using TableAndTaste.Web.Authorization;
 using TableAndTaste.Web.Services;
 
@@ -47,7 +47,7 @@ public sealed class SensitiveActionAuditFilter : IAsyncActionFilter
         var httpContext = context.HttpContext;
 
         if (httpContext.User.Identity?.IsAuthenticated != true ||
-            !httpContext.User.IsInRole(Roles.PlatformSuperAdmin) ||
+            !httpContext.User.IsInRole(Roles.RestaurantOwnerAdmin) ||
             SafeMethods.Contains(httpContext.Request.Method))
         {
             return;
@@ -79,3 +79,4 @@ public sealed class SensitiveActionAuditFilter : IAsyncActionFilter
         }
     }
 }
+

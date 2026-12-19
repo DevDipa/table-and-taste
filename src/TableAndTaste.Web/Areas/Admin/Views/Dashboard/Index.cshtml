@@ -1,4 +1,4 @@
-@model DashboardViewModel
+﻿@model DashboardViewModel
 @{
     ViewData["Title"] = "Overview";
     string TableStatusBadge(DiningTableStatus status) => status switch
@@ -67,6 +67,64 @@
     }
 </div>
 
+@if (Model.CanViewReservations)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="card tt-card @(Model.NewReservationCount > 0 ? "border-danger" : string.Empty)">
+                <div class="card-header">
+                    <h2 class="card-title">Reservation requests</h2>
+                    <span class="card-subtitle">
+                        @Model.NewReservationCount new, @Model.ActiveReservationCount active for @Model.BranchName
+                    </span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table tt-table table-vcenter mb-0">
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Requested</th>
+                                <th>Status</th>
+                                <th>Received</th>
+                                <th class="text-end"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var reservation in Model.PendingReservations)
+                            {
+                                <tr class="@(reservation.IsNew ? "tt-row-attention" : string.Empty)">
+                                    <td><strong>@reservation.GuestName</strong><div class="text-secondary small">@reservation.PartySize guests</div></td>
+                                    <td>@reservation.RequestedLocal</td>
+                                    <td><span class="badge @reservation.StatusTone">@reservation.StatusLabel</span></td>
+                                    <td class="text-secondary small">@reservation.AgeLabel</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm @(reservation.IsNew ? "btn-primary" : "btn-outline-secondary")"
+                                           asp-area="Admin" asp-controller="Reservations" asp-action="Details" asp-route-id="@reservation.Id">
+                                            Review
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            @if (Model.PendingReservations.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-secondary py-4">No active reservation requests for this branch.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <a class="tt-btn w-100" asp-area="Admin" asp-controller="Reservations" asp-action="Index">
+                        <partial name="_Icon" model="@("calendar-event")" />
+                        Open reservations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 <div class="row g-3 mb-3">
     <div class="col-12 col-xl-7">
         <div class="card tt-card h-100">
@@ -130,7 +188,7 @@
                     <div class="tt-kitchen-ticket">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <strong>@item.Quantity × @item.ItemName</strong>
+                                <strong>@item.Quantity Ã— @item.ItemName</strong>
                                 <div class="text-secondary small">#@item.OrderNumber, @item.TableLabel</div>
                             </div>
                             <span class="badge @OrderWorkflow.ItemStatusTone(item.Status)">@OrderWorkflow.ItemStatusLabel(item.Status)</span>

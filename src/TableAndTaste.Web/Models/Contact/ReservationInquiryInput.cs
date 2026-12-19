@@ -1,9 +1,14 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TableAndTaste.Web.Models.Contact;
 
 public sealed class ReservationInquiryInput
 {
+    [Required]
+    [Display(Name = "Branch")]
+    public Guid? BranchId { get; set; }
+
     [Required]
     [StringLength(100)]
     [Display(Name = "Full name")]
@@ -17,22 +22,37 @@ public sealed class ReservationInquiryInput
 
     [Phone]
     [StringLength(30)]
-    [Display(Name = "Phone number")]
+    [RegularExpression(@"^\+?[0-9\s\-\(\)]{7,20}$", ErrorMessage = "Enter a valid phone number.")]
+    [Display(Name = "Phone number (optional)")]
     public string? Phone { get; set; }
 
+    [Required]
     [Range(1, 50)]
     [Display(Name = "Party size")]
     public int? PartySize { get; set; }
 
+    [Required]
+    [DataType(DataType.Date)]
+    [Display(Name = "Preferred date")]
+    public DateOnly? PreferredDate { get; set; }
+
+    [Required]
+    [DataType(DataType.Time)]
+    [Display(Name = "Preferred time")]
+    public TimeOnly? PreferredTime { get; set; }
+
     [StringLength(120)]
-    [Display(Name = "Preferred date and time")]
-    public string? PreferredTime { get; set; }
+    [Display(Name = "Occasion (optional)")]
+    public string? Occasion { get; set; }
 
     [StringLength(2000)]
-    [Display(Name = "Message")]
+    [Display(Name = "Notes for the team")]
     public string? Message { get; set; }
 
     // Honeypot: real users never fill this.
     [StringLength(100)]
     public string? Website { get; set; }
+
+    public IReadOnlyList<SelectListItem> BranchOptions { get; set; } = Array.Empty<SelectListItem>();
 }
+

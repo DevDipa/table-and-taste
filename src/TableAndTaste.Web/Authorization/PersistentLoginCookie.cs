@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace TableAndTaste.Web.Authorization;
 
@@ -18,3 +18,4 @@ public static class PersistentLoginCookie
         return Task.CompletedTask;
     }
 }
+

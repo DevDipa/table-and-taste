@@ -26,3 +26,4 @@ public sealed class SearchViewModel
     public bool HasResults => Groups.Count > 0;
     public int ResultCount => Groups.Sum(g => g.Items.Count);
 }
+

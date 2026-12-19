@@ -44,16 +44,18 @@ public static class EmailTemplates
     public static string ReservationInquiry(ReservationInquiry inquiry)
     {
         return $"""
-            <p>A new table reservation inquiry was submitted from the website.</p>
+            <p>A new table reservation request was submitted from the website.</p>
             <dl>
+              <dt>Branch</dt><dd>{Enc(inquiry.BranchName)}</dd>
               <dt>Name</dt><dd>{Enc(inquiry.Name)}</dd>
               <dt>Email</dt><dd>{Enc(inquiry.Email)}</dd>
               <dt>Phone</dt><dd>{Enc(inquiry.Phone)}</dd>
               <dt>Party size</dt><dd>{inquiry.PartySize?.ToString() ?? "-"}</dd>
               <dt>Preferred date/time</dt><dd>{Enc(inquiry.PreferredTime)}</dd>
-              <dt>Message</dt><dd>{Enc(inquiry.Message).Replace("\n", "<br />", StringComparison.Ordinal)}</dd>
+              <dt>Occasion</dt><dd>{Enc(inquiry.Occasion)}</dd>
+              <dt>Notes</dt><dd>{Enc(inquiry.Message).Replace("\n", "<br />", StringComparison.Ordinal)}</dd>
             </dl>
-            <p>Reply directly to this email to respond to the customer.</p>
+            <p>Review this request in the admin reservations queue and confirm or follow up with the guest.</p>
             """;
     }
 
@@ -80,10 +82,15 @@ public sealed record ReservationInquiry(
     string? Phone,
     int? PartySize,
     string? PreferredTime,
-    string? Message);
+    string? Message,
+    string? BranchName = null,
+    int HoldDurationMinutes = 90,
+    bool HoldRequested = false,
+    string? Occasion = null);
 
 public sealed record ContactInquiry(
     string Name,
     string Email,
     string? Phone,
     string Message);
+

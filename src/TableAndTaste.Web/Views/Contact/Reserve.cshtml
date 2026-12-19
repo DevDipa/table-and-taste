@@ -1,55 +1,83 @@
 ﻿@model ReservationInquiryInput
 @{
     ViewData["Title"] = "Book a table";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
 }
 
 <section class="tt-section">
-  <div class="container-xl" style="max-width: 760px;">
+  <div class="container-xl" style="max-width: 820px;">
     <span class="tt-eyebrow">Reservations</span>
     <h1 class="tt-heading mb-3">Book a table.</h1>
-    <p class="tt-lead mb-4">Tell us when you would like to visit. We will reply to your email address to confirm the details.</p>
+    <p class="tt-lead mb-4">Choose a branch and your preferred time. This sends a reservation request to our team &mdash; we&rsquo;ll confirm availability by email or phone.</p>
 
     <form asp-action="Reserve" method="post" novalidate>
       <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+      <div class="row g-3">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" asp-for="BranchId"></label>
+          <select class="form-select" asp-for="BranchId" asp-items="Model.BranchOptions">
+            <option value="">Select a branch</option>
+          </select>
+          <span asp-validation-for="BranchId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" asp-for="PartySize"></label>
+          <input class="form-control" asp-for="PartySize" type="number" min="1" max="50" placeholder="2" />
+          <span asp-validation-for="PartySize" class="text-danger small"></span>
+        </div>
+      </div>
+
       <div class="mb-3">
         <label class="form-label" asp-for="Name"></label>
-        <input class="form-control" asp-for="Name" autocomplete="name" />
+        <input class="form-control" asp-for="Name" autocomplete="name" placeholder="Your full name" />
         <span asp-validation-for="Name" class="text-danger small"></span>
       </div>
       <div class="row g-3">
         <div class="col-md-6 mb-3">
           <label class="form-label" asp-for="Email"></label>
-          <input class="form-control" asp-for="Email" type="email" autocomplete="email" />
+          <input class="form-control" asp-for="Email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" />
           <span asp-validation-for="Email" class="text-danger small"></span>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label" asp-for="Phone"></label>
-          <input class="form-control" asp-for="Phone" type="tel" autocomplete="tel" />
+          <input class="form-control" asp-for="Phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+63 900 000 0000" />
+          <div class="form-text">Optional, but helpful if we need to reach you quickly.</div>
           <span asp-validation-for="Phone" class="text-danger small"></span>
         </div>
       </div>
+
       <div class="row g-3">
-        <div class="col-md-4 mb-3">
-          <label class="form-label" asp-for="PartySize"></label>
-          <input class="form-control" asp-for="PartySize" type="number" min="1" max="50" />
-          <span asp-validation-for="PartySize" class="text-danger small"></span>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" asp-for="PreferredDate"></label>
+          <input class="form-control" asp-for="PreferredDate" type="date" min="@today" />
+          <span asp-validation-for="PreferredDate" class="text-danger small"></span>
         </div>
-        <div class="col-md-8 mb-3">
+        <div class="col-md-6 mb-3">
           <label class="form-label" asp-for="PreferredTime"></label>
-          <input class="form-control" asp-for="PreferredTime" placeholder="e.g. Friday 7:00 pm" />
+          <input class="form-control" asp-for="PreferredTime" type="time" step="300" />
+          <div class="form-text">Preferred arrival time.</div>
           <span asp-validation-for="PreferredTime" class="text-danger small"></span>
         </div>
       </div>
+
+      <div class="mb-3">
+        <label class="form-label" asp-for="Occasion"></label>
+        <input class="form-control" asp-for="Occasion" placeholder="Birthday, family dinner, meeting (optional)" />
+        <span asp-validation-for="Occasion" class="text-danger small"></span>
+      </div>
       <div class="mb-3">
         <label class="form-label" asp-for="Message"></label>
-        <textarea class="form-control" asp-for="Message" rows="5"></textarea>
+        <textarea class="form-control" asp-for="Message" rows="5" placeholder="Seating preference, allergies, or anything we should know"></textarea>
         <span asp-validation-for="Message" class="text-danger small"></span>
       </div>
       <div class="visually-hidden-focusable" aria-hidden="true">
         <label asp-for="Website">Leave this blank</label>
         <input asp-for="Website" tabindex="-1" autocomplete="off" />
       </div>
-      <button class="btn-tt-primary" type="submit">Send reservation request</button>
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <button class="btn-tt-primary" type="submit">Send reservation request</button>
+        <span class="text-secondary small">No payment required. Confirmation is sent by our team.</span>
+      </div>
     </form>
   </div>
 </section>
@@ -57,3 +85,4 @@
 @section Scripts {
   <partial name="_ValidationScriptsPartial" />
 }
+

@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Identity;
+﻿using TableAndTaste.Web.Models.Identity;
 
 namespace TableAndTaste.Web.Models.Domain;
 
@@ -19,3 +19,4 @@ public class RestaurantOrganization
     public ICollection<ApplicationUser> Users { get; set; } = new List<ApplicationUser>();
     public ICollection<StaffInvitation> StaffInvitations { get; set; } = new List<StaffInvitation>();
 }
+

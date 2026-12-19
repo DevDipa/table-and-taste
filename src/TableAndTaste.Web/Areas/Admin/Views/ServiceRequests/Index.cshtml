@@ -1,4 +1,4 @@
-@model ServiceRequestIndexViewModel
+﻿@model ServiceRequestIndexViewModel
 @{
     ViewData["Title"] = "Service requests";
 }
@@ -68,7 +68,7 @@
                             }
                             else
                             {
-                                <span class="text-secondary">—</span>
+                                <span class="text-secondary">â€”</span>
                             }
                         </td>
                         <td>
@@ -78,7 +78,7 @@
                             }
                             else
                             {
-                                <span class="text-secondary">—</span>
+                                <span class="text-secondary">â€”</span>
                             }
                         </td>
                         <td><span class="badge @request.StatusTone">@request.StatusLabel</span></td>
@@ -148,7 +148,7 @@
                 {
                     <tr>
                         <td><strong>@request.TypeLabel</strong></td>
-                        <td>@(string.IsNullOrWhiteSpace(request.TableLabel) ? "—" : request.TableLabel)</td>
+                        <td>@(string.IsNullOrWhiteSpace(request.TableLabel) ? "â€”" : request.TableLabel)</td>
                         <td><span class="badge @request.StatusTone">@request.StatusLabel</span></td>
                         <td>
                             <div>@request.CreatedLocal</div>
@@ -162,7 +162,7 @@
                             }
                             else
                             {
-                                <span class="text-secondary">—</span>
+                                <span class="text-secondary">â€”</span>
                             }
                         </td>
                     </tr>
@@ -177,3 +177,4 @@
         </table>
     </div>
 </div>
+

@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -508,7 +508,7 @@ public class OrdersController : Controller
             }),
             cancellationToken: cancellationToken);
 
-        TempData["OrderSuccess"] = $"{orderItem.Quantity} × {orderItem.Name} added to order #{order.OrderNumber}.";
+        TempData["OrderSuccess"] = $"{orderItem.Quantity} Ã— {orderItem.Name} added to order #{order.OrderNumber}.";
         return RedirectToAction(nameof(Details), new { id = order.Id });
     }
 
@@ -1076,3 +1076,4 @@ public class OrdersController : Controller
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 }
+

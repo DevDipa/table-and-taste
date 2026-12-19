@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TableAndTaste.Web.Authorization;
@@ -761,3 +761,4 @@ public class MenuController : Controller
         }
     }
 }
+

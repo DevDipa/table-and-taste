@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace TableAndTaste.Web.Services;
 
@@ -8,3 +8,4 @@ public static class AuditDetails
 
     public static string Serialize(object value) => JsonSerializer.Serialize(value, Options);
 }
+

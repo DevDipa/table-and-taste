@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Authorization;
+﻿namespace TableAndTaste.Web.Authorization;
 
 public static class Permissions
 {
@@ -133,3 +133,4 @@ public static class Permissions
 }
 
 public sealed record PermissionDefinition(string Key, string Module, string Description);
+

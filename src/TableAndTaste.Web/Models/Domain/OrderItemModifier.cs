@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Models.Domain;
+﻿namespace TableAndTaste.Web.Models.Domain;
 
 public class OrderItemModifier
 {
@@ -9,3 +9,4 @@ public class OrderItemModifier
     public string OptionName { get; set; } = string.Empty;
     public decimal PriceDelta { get; set; }
 }
+

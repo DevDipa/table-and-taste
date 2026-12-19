@@ -1,4 +1,4 @@
-using TableAndTaste.Web.Models.Admin;
+﻿using TableAndTaste.Web.Models.Admin;
 using TableAndTaste.Web.Models.Domain;
 
 namespace TableAndTaste.Web.Models;
@@ -15,13 +15,27 @@ public sealed class DashboardViewModel
     public bool CanViewKitchen { get; set; }
     public bool CanViewFloor { get; set; }
     public bool CanViewServiceRequests { get; set; }
+    public bool CanViewReservations { get; set; }
+    public int NewReservationCount { get; set; }
+    public int ActiveReservationCount { get; set; }
     public IReadOnlyList<DashboardStatViewModel> Stats { get; set; } = [];
     public IReadOnlyList<DashboardOrderRowViewModel> ActiveOrders { get; set; } = [];
     public IReadOnlyList<KitchenItemViewModel> KitchenQueue { get; set; } = [];
     public DashboardFloorViewModel Floor { get; set; } = new();
     public IReadOnlyList<ServiceRequestRowViewModel> ServiceRequests { get; set; } = [];
+    public IReadOnlyList<DashboardReservationRowViewModel> PendingReservations { get; set; } = [];
     public IReadOnlyList<DashboardActivityViewModel> Activity { get; set; } = [];
 }
+
+public sealed record DashboardReservationRowViewModel(
+    Guid Id,
+    string GuestName,
+    int PartySize,
+    string RequestedLocal,
+    string StatusLabel,
+    string StatusTone,
+    string AgeLabel,
+    bool IsNew);
 
 public sealed record DashboardStatViewModel(
     string Label,
@@ -64,3 +78,4 @@ public sealed record DashboardActivityViewModel(
     string Meta,
     string Icon,
     string Tone);
+

@@ -117,3 +117,4 @@ public class CustomerServiceRequestViewModel
     public string StatusKey { get; set; } = "open";
     public string CreatedLocal { get; set; } = string.Empty;
 }
+

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TableAndTaste.Web.Authorization;
 using TableAndTaste.Web.Models.Admin;
@@ -95,3 +95,4 @@ public class MasterDataController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

@@ -1,8 +1,7 @@
-namespace TableAndTaste.Web.Authorization;
+﻿namespace TableAndTaste.Web.Authorization;
 
 public static class Roles
 {
-    public const string PlatformSuperAdmin = "PlatformSuperAdmin";
     public const string RestaurantOwnerAdmin = "RestaurantOwnerAdmin";
     public const string RegionalManager = "RegionalManager";
     public const string BranchManager = "BranchManager";
@@ -15,8 +14,7 @@ public static class Roles
 
     public static IReadOnlyList<RoleDefinition> All { get; } =
     [
-        new(PlatformSuperAdmin, "Full application authority across all restaurant organizations. Every sensitive action is audited."),
-        new(RestaurantOwnerAdmin, "Owns and manages the restaurant organization, branches, and staff."),
+        new(RestaurantOwnerAdmin, "Owner with full root access across all branches and settings."),
         new(RegionalManager, "Manages multiple explicitly assigned branches."),
         new(BranchManager, "Manages assigned branch operations and staff."),
         new(KitchenStaff, "Works the kitchen queue and preparation status."),
@@ -29,3 +27,4 @@ public static class Roles
 }
 
 public sealed record RoleDefinition(string Name, string Description);
+

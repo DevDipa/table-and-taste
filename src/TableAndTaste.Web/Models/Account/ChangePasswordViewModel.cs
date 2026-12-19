@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace TableAndTaste.Web.Models.Account;
 
@@ -24,3 +24,4 @@ public class ChangePasswordViewModel
 
     public string? ReturnUrl { get; set; }
 }
+

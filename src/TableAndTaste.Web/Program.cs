@@ -1,4 +1,4 @@
-using System.Threading.RateLimiting;
+﻿using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
@@ -10,6 +10,7 @@ using TableAndTaste.Web.Filters;
 using TableAndTaste.Web.Models.Identity;
 using TableAndTaste.Web.Services;
 
+//builder
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -19,6 +20,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Connection string 'DefaultConnection' is not configured. Set it with 'dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"...\"' or the ConnectionStrings__DefaultConnection environment variable.");
 }
 
+//services registry
+
+//DI
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 
@@ -130,7 +134,16 @@ builder.Services.AddRateLimiter(options =>
 });
 
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IEmailSender, FileEmailSender>();
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+var emailProvider = builder.Configuration[$"{EmailOptions.SectionName}:Provider"];
+if (string.Equals(emailProvider, "Smtp", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+}
+else
+{
+    builder.Services.AddScoped<IEmailSender, FileEmailSender>();
+}
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<BranchScopeService>();
 builder.Services.AddScoped<CurrentRestaurant>();
@@ -149,8 +162,11 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<MustChangePasswordFilter>();
 });
 
+
+//app build
 var app = builder.Build();
 
+//db initialize
 try
 {
     await DbSeeder.InitializeAsync(app.Services, app.Configuration, app.Environment);
@@ -173,6 +189,7 @@ if (args.Contains("--import-master-data", StringComparer.OrdinalIgnoreCase))
     return;
 }
 
+//middleware config
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -192,6 +209,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+//endpoints mapping
 app.MapAreaControllerRoute(
     name: "admin",
     areaName: "Admin",
@@ -204,3 +222,4 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+

@@ -1,4 +1,4 @@
-@{
+﻿@{
     var navSolid = ViewData["NavSolid"] as bool? ?? false;
 }
 <header class="public-nav @(navSolid ? "is-solid" : string.Empty)" data-public-nav>
@@ -21,7 +21,7 @@
 
             <div class="public-nav-actions">
                 <a class="public-login d-none d-sm-inline-flex" asp-area="" asp-controller="Account" asp-action="Login">Staff login</a>
-                <a class="nav-reserve" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="visit">
+                <a class="nav-reserve" asp-area="" asp-controller="Contact" asp-action="Reserve">
                     Book a table
                     <partial name="_Icon" model="@("calendar-plus")" />
                 </a>
@@ -36,7 +36,9 @@
             <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="story">Our story <partial name="_Icon" model="@("chevron-right")" /></a>
             <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="private-dining">Private dining <partial name="_Icon" model="@("chevron-right")" /></a>
             <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="visit">Visit <partial name="_Icon" model="@("chevron-right")" /></a>
+            <a asp-area="" asp-controller="Contact" asp-action="Reserve">Book a table <partial name="_Icon" model="@("chevron-right")" /></a>
             <a asp-area="" asp-controller="Account" asp-action="Login">Staff login <partial name="_Icon" model="@("chevron-right")" /></a>
         </div>
     </div>
 </header>
+

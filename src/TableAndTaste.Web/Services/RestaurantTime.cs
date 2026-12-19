@@ -1,4 +1,4 @@
-namespace TableAndTaste.Web.Services;
+﻿namespace TableAndTaste.Web.Services;
 
 public static class RestaurantTime
 {
@@ -57,6 +57,11 @@ public static class RestaurantTime
         return ToLocal(utc, timeZoneId).ToString("h:mm tt");
     }
 
+    public static TimeZoneInfo ResolveTimeZone(string? timeZoneId)
+    {
+        return Resolve(timeZoneId);
+    }
+
     private static TimeZoneInfo Resolve(string? timeZoneId)
     {
         if (!string.IsNullOrWhiteSpace(timeZoneId))
@@ -80,3 +85,4 @@ public static class RestaurantTime
             "Nepal Time");
     }
 }
+
