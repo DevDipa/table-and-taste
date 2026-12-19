@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TableAndTaste.Web.Models.Contact;
@@ -22,7 +23,9 @@ public sealed class ReservationInquiryInput : IValidatableObject
 
     [Phone]
     [StringLength(30)]
-    [RegularExpression(@"^\+?[0-9\s\-\(\)]{7,20}$", ErrorMessage = "Enter a valid phone number.")]
+    [RegularExpression(
+        @"^\+?[0-9\s\-\(\)]{7,20}$",
+        ErrorMessage = "Enter a valid phone number.")]
     [Display(Name = "Phone number (optional)")]
     public string? Phone { get; set; }
 
@@ -53,6 +56,27 @@ public sealed class ReservationInquiryInput : IValidatableObject
     [StringLength(100)]
     public string? Website { get; set; }
 
-    public IReadOnlyList<SelectListItem> BranchOptions { get; set; } = Array.Empty<SelectListItem>();
-}
+    public IReadOnlyList<SelectListItem> BranchOptions { get; set; }
+        = Array.Empty<SelectListItem>();
 
+    public IEnumerable<ValidationResult> Validate(
+        ValidationContext validationContext)
+    {
+        if (PreferredDate.HasValue && PreferredTime.HasValue)
+        {
+            var requestedDateTime = PreferredDate.Value.ToDateTime(
+                PreferredTime.Value);
+
+            if (requestedDateTime < DateTime.Now)
+            {
+                yield return new ValidationResult(
+                    "Please choose a future date and time.",
+                    new[]
+                    {
+                        nameof(PreferredDate),
+                        nameof(PreferredTime)
+                    });
+            }
+        }
+    }
+}
