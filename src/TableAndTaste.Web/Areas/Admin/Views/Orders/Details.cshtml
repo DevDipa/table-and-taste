@@ -42,6 +42,10 @@
             {
                 <span>(sent to kitchen @Model.SentToKitchenLocal)</span>
             }
+            @if (!string.IsNullOrWhiteSpace(Model.SentToBillingLocal))
+            {
+                <span>(sent to billing @Model.SentToBillingLocal@(string.IsNullOrWhiteSpace(Model.SentToBillingByName) ? "" : $" by {Model.SentToBillingByName}"))</span>
+            }
         </p>
     </div>
     <div class="tt-page-actions">
@@ -67,12 +71,12 @@
                 </button>
             </form>
         }
-        @if (Model.CanComplete)
+        @if (Model.CanSendToBilling)
         {
-            <form asp-area="Admin" asp-controller="Orders" asp-action="Complete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Complete order #@Model.OrderNumber?');">
+            <form asp-area="Admin" asp-controller="Orders" asp-action="SendToBilling" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Send order #@Model.OrderNumber to billing?');">
                 <button class="tt-btn tt-btn-primary" type="submit">
-                    <partial name="_Icon" model="@("check")" />
-                    Complete order
+                    <partial name="_Icon" model="@("credit-card")" />
+                    Send to billing
                 </button>
             </form>
         }

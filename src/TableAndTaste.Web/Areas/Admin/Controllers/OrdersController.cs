@@ -19,6 +19,7 @@ public class OrdersController : Controller
     private readonly IAuthorizationService _authorizationService;
     private readonly TableStatusService _tableStatusService;
     private readonly AuditLogService _auditLog;
+    private readonly BillingTransferService _billingTransfer;
     private readonly ILogger<OrdersController> _logger;
 
     public OrdersController(
@@ -27,6 +28,7 @@ public class OrdersController : Controller
         IAuthorizationService authorizationService,
         TableStatusService tableStatusService,
         AuditLogService auditLog,
+        BillingTransferService billingTransfer,
         ILogger<OrdersController> logger)
     {
         _dbContext = dbContext;
@@ -34,6 +36,7 @@ public class OrdersController : Controller
         _authorizationService = authorizationService;
         _tableStatusService = tableStatusService;
         _auditLog = auditLog;
+        _billingTransfer = billingTransfer;
         _logger = logger;
     }
 
@@ -239,6 +242,7 @@ public class OrdersController : Controller
             .AsSplitQuery()
             .Include(candidate => candidate.DiningTable)
             .Include(candidate => candidate.CreatedByUser)
+            .Include(candidate => candidate.SentToBillingByUser)
             .Include(candidate => candidate.Items)
                 .ThenInclude(item => item.Modifiers)
             .FirstOrDefaultAsync(
@@ -754,7 +758,7 @@ public class OrdersController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = Permissions.Orders.Update)]
-    public async Task<IActionResult> Complete(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> SendToBilling(Guid id, CancellationToken cancellationToken)
     {
         var workspace = await _workspace.ResolveAsync(User, cancellationToken);
         if (workspace is null)
@@ -762,53 +766,30 @@ public class OrdersController : Controller
             return Forbid();
         }
 
-        var order = await _dbContext.Orders
-            .Include(candidate => candidate.Items)
-            .FirstOrDefaultAsync(
-                candidate => candidate.Id == id &&
-                             candidate.BranchId == workspace.Branch.Id,
+        try
+        {
+            var result = await _billingTransfer.TransferAsync(
+                id,
+                workspace.Organization.Id,
+                workspace.Branch.Id,
+                HttpContext,
                 cancellationToken);
 
-        if (order is null)
-        {
-            return NotFound();
-        }
+            if (!result.Succeeded)
+            {
+                TempData["OrderError"] = result.Error;
+                return RedirectToAction(nameof(Details), new { id });
+            }
 
-        if (order.Status is OrderStatus.Completed or OrderStatus.Cancelled)
-        {
-            TempData["OrderError"] = "This order is already closed.";
+            TempData["OrderSuccess"] = $"Order #{result.OrderNumber} sent to billing.";
             return RedirectToAction(nameof(Details), new { id });
         }
-
-        var billableItems = order.Items
-            .Where(item => item.Status != OrderItemStatus.Cancelled)
-            .ToList();
-
-        if (billableItems.Count == 0 || billableItems.Any(item => item.Status != OrderItemStatus.Served))
+        catch (DbUpdateConcurrencyException)
         {
-            TempData["OrderError"] = "Serve every item before closing the order.";
+            TempData["OrderError"] = "The order changed while it was being sent to billing. Please review and retry.";
+            _logger.LogWarning("Concurrency conflict sending order {OrderId} to billing.", id);
             return RedirectToAction(nameof(Details), new { id });
         }
-
-        order.Status = OrderStatus.Completed;
-        order.CompletedAtUtc = DateTime.UtcNow;
-        order.UpdatedAtUtc = DateTime.UtcNow;
-
-        await ReleaseTableIfIdleAsync(order, cancellationToken);
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        await _auditLog.LogAsync(
-            HttpContext,
-            "orders.order.completed",
-            nameof(Order),
-            order.Id.ToString(),
-            organizationId: workspace.Organization.Id,
-            branchId: workspace.Branch.Id,
-            detailsJson: AuditDetails.Serialize(new { order.OrderNumber, order.TotalAmount }),
-            cancellationToken: cancellationToken);
-
-        TempData["OrderSuccess"] = $"Order #{order.OrderNumber} completed.";
-        return RedirectToAction(nameof(Details), new { id });
     }
 
     [HttpPost]
@@ -1017,12 +998,11 @@ public class OrdersController : Controller
                     .ToList(),
                 CanChangeQuantity = canUpdate &&
                                     item.Status == OrderItemStatus.Pending &&
-                                    order.Status is not (OrderStatus.Completed or OrderStatus.Cancelled)
+                                    OrderWorkflow.CanEditItems(order)
             })
             .ToList();
 
         var editable = canUpdate && OrderWorkflow.CanEditItems(order);
-        var activeItems = order.Items.Where(item => item.Status != OrderItemStatus.Cancelled).ToList();
 
         return new OrderDetailsViewModel
         {
@@ -1047,6 +1027,13 @@ public class OrdersController : Controller
             SentToKitchenLocal = order.SentToKitchenAtUtc is null
                 ? null
                 : RestaurantTime.ToLocal(order.SentToKitchenAtUtc.Value, timeZoneId).ToString("h:mm tt"),
+            SentToBillingAtUtc = order.SentToBillingAtUtc,
+            SentToBillingLocal = order.SentToBillingAtUtc is null
+                ? null
+                : RestaurantTime.ToLocal(order.SentToBillingAtUtc.Value, timeZoneId).ToString("ddd, dd MMM yyyy, h:mm tt"),
+            SentToBillingByName = order.SentToBillingByUser?.FullName
+                ?? order.SentToBillingByUser?.Email
+                ?? (order.SentToBillingByUserId is null ? null : "Staff"),
             Items = items,
             Subtotal = order.Subtotal,
             TaxAmount = order.TaxAmount,
@@ -1054,12 +1041,9 @@ public class OrdersController : Controller
             CanEditItems = editable,
             CanSendToKitchen = editable && order.Items.Any(item => item.Status == OrderItemStatus.Pending),
             CanMarkServed = canUpdate &&
-                            order.Status is not (OrderStatus.Completed or OrderStatus.Cancelled) &&
+                            OrderWorkflow.CanEditItems(order) &&
                             order.Items.Any(item => item.Status == OrderItemStatus.Ready),
-            CanComplete = canUpdate &&
-                          order.Status is not (OrderStatus.Completed or OrderStatus.Cancelled) &&
-                          activeItems.Count > 0 &&
-                          activeItems.All(item => item.Status == OrderItemStatus.Served),
+            CanSendToBilling = canUpdate && OrderWorkflow.CanSendToBilling(order),
             CanCancel = canUpdate && OrderWorkflow.CanEditItems(order)
         };
     }

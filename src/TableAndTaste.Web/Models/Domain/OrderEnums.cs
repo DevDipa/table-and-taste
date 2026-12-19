@@ -13,6 +13,7 @@ public enum OrderStatus
     InProgress,
     Ready,
     Served,
+    AwaitingBilling,
     Completed,
     Cancelled
 }

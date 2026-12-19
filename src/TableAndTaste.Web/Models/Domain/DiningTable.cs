@@ -20,6 +20,7 @@ public class DiningTable
     public string? QrTokenHash { get; set; }
     public string? QrTokenEncrypted { get; set; }
     public DateTime? QrGeneratedAtUtc { get; set; }
+    public uint RowVersion { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
 

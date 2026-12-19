@@ -185,6 +185,35 @@ public static class DbSeeder
             }
         }
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        var billingPolicy = await dbContext.BillingPolicies
+            .FirstOrDefaultAsync(policy => policy.OrganizationId == organization.Id, cancellationToken);
+        if (billingPolicy is null)
+        {
+            dbContext.BillingPolicies.Add(new BillingPolicy
+            {
+                OrganizationId = organization.Id,
+                TaxRate = 0m,
+                ServiceChargeRate = 0m,
+                TaxLabel = "Tax",
+                ServiceChargeLabel = "Service charge",
+                ReceiptFooter = "Thank you for dining with us.",
+                IsActive = true
+            });
+        }
+        else
+        {
+            billingPolicy.IsActive = true;
+            billingPolicy.TaxLabel = string.IsNullOrWhiteSpace(billingPolicy.TaxLabel) ? "Tax" : billingPolicy.TaxLabel;
+            billingPolicy.ServiceChargeLabel = string.IsNullOrWhiteSpace(billingPolicy.ServiceChargeLabel)
+                ? "Service charge"
+                : billingPolicy.ServiceChargeLabel;
+            billingPolicy.ReceiptFooter = string.IsNullOrWhiteSpace(billingPolicy.ReceiptFooter)
+                ? "Thank you for dining with us."
+                : billingPolicy.ReceiptFooter;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task SeedDevelopmentOwnerAsync(IServiceProvider services, ApplicationDbContext dbContext, IConfiguration configuration, ILogger logger, CancellationToken cancellationToken)
@@ -198,19 +227,49 @@ public static class DbSeeder
         }
 
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+       
         var existingUser = await userManager.FindByEmailAsync(email.Trim());
+
         if (existingUser is not null)
         {
-            // Ensure existing bootstrap owner has Owner role (migration from old old platform admin setups).
+            // Ensure existing bootstrap owner has Owner role.
             if (!await userManager.IsInRoleAsync(existingUser, Roles.RestaurantOwnerAdmin))
             {
-                var addRole = await userManager.AddToRoleAsync(existingUser, Roles.RestaurantOwnerAdmin);
+                var addRole = await userManager.AddToRoleAsync(
+                    existingUser,
+                    Roles.RestaurantOwnerAdmin);
+
                 if (!addRole.Succeeded)
-                    logger.LogError("Could not assign Owner role to existing bootstrap user: {Errors}", DescribeErrors(addRole));
+                {
+                    logger.LogError(
+                        "Could not assign Owner role to existing bootstrap user: {Errors}",
+                        DescribeErrors(addRole));
+                }
             }
-            logger.LogInformation("Development bootstrap owner already exists.");
+
+            // Reset password for the existing development bootstrap owner.
+            var resetToken = await userManager.GeneratePasswordResetTokenAsync(existingUser);
+
+            var resetResult = await userManager.ResetPasswordAsync(
+                existingUser,
+                resetToken,
+                password);
+
+            if (!resetResult.Succeeded)
+            {
+                logger.LogError(
+                    "Could not reset development bootstrap owner password: {Errors}",
+                    DescribeErrors(resetResult));
+            }
+            else
+            {
+                logger.LogInformation(
+                    "Development bootstrap owner password was reset successfully.");
+            }
+
             return;
         }
+
 
         var organization = await dbContext.RestaurantOrganizations.OrderBy(candidate => candidate.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
         if (organization is null)

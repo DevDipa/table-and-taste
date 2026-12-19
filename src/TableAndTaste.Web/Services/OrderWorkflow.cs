@@ -6,7 +6,23 @@ public static class OrderWorkflow
 {
     public static bool CanEditItems(Order order)
     {
-        return order.Status is not (OrderStatus.Completed or OrderStatus.Cancelled);
+        return order.Status is not (OrderStatus.AwaitingBilling or OrderStatus.Completed or OrderStatus.Cancelled);
+    }
+
+    public static bool CanSendToBilling(Order order)
+    {
+        if (!CanEditItems(order) || order.SentToBillingAtUtc is not null)
+        {
+            return false;
+        }
+
+        var activeItems = order.Items
+            .Where(item => item.Status != OrderItemStatus.Cancelled)
+            .ToList();
+
+        return activeItems.Count > 0 &&
+               order.SentToKitchenAtUtc is not null &&
+               activeItems.All(item => item.Status == OrderItemStatus.Served);
     }
 
     public static decimal CalculateLineTotal(OrderItem item)
@@ -32,7 +48,7 @@ public static class OrderWorkflow
 
     public static void RefreshStatus(Order order)
     {
-        if (order.Status is OrderStatus.Completed or OrderStatus.Cancelled)
+        if (order.Status is OrderStatus.AwaitingBilling or OrderStatus.Completed or OrderStatus.Cancelled)
         {
             return;
         }
@@ -83,6 +99,7 @@ public static class OrderWorkflow
             OrderStatus.InProgress => "Preparing",
             OrderStatus.Ready => "Ready to serve",
             OrderStatus.Served => "Served",
+            OrderStatus.AwaitingBilling => "Awaiting billing",
             OrderStatus.Completed => "Completed",
             OrderStatus.Cancelled => "Cancelled",
             _ => status.ToString()
@@ -98,6 +115,7 @@ public static class OrderWorkflow
             OrderStatus.InProgress => "bg-orange-lt",
             OrderStatus.Ready => "bg-yellow-lt",
             OrderStatus.Served => "bg-teal-lt",
+            OrderStatus.AwaitingBilling => "bg-purple-lt",
             OrderStatus.Completed => "bg-success-lt",
             OrderStatus.Cancelled => "bg-danger-lt",
             _ => "bg-secondary-lt"

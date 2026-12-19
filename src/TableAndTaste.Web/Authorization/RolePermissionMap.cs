@@ -30,9 +30,11 @@ public static class RolePermissionMap
                 Permissions.Menu.Manage,
                 Permissions.Payments.Read,
                 Permissions.Payments.Manage,
+                Permissions.Payments.Refund,
                 Permissions.Guests.Read,
                 Permissions.Guests.Manage,
                 Permissions.Reports.Read,
+                Permissions.Reports.FinancialRead,
                 Permissions.Audit.Read
             ],
 
@@ -58,9 +60,11 @@ public static class RolePermissionMap
                 Permissions.Menu.Manage,
                 Permissions.Payments.Read,
                 Permissions.Payments.Manage,
+                Permissions.Payments.Refund,
                 Permissions.Guests.Read,
                 Permissions.Guests.Manage,
                 Permissions.Reports.Read,
+                Permissions.Reports.FinancialRead,
                 Permissions.Audit.Read
             ],
 
