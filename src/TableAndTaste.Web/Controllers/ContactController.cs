@@ -42,10 +42,15 @@ public sealed class ContactController : Controller
         return View(model);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [EnableRateLimiting("contact")]
-    public async Task<IActionResult> Reserve(ReservationInquiryInput model, CancellationToken cancellationToken)
+    
+[HttpPost]
+[ValidateAntiForgeryToken]
+[EnableRateLimiting("contact")]
+public async Task<IActionResult> Reserve(
+    ReservationInquiryInput model,
+    CancellationToken cancellationToken)
+{
+    if (!ModelState.IsValid)
     {
         await PopulateBranchesAsync(model, cancellationToken);
 
@@ -54,10 +59,10 @@ public sealed class ContactController : Controller
             return View(model);
         }
 
-        if (!string.IsNullOrWhiteSpace(model.Website))
-        {
-            return View(model);
-        }
+    if (!string.IsNullOrWhiteSpace(model.Website))
+    {
+        return View(model);
+    }
 
         model.Name = model.Name.Trim();
         model.Email = model.Email.Trim();
@@ -206,6 +211,20 @@ public sealed class ContactController : Controller
         TempData["ContactNotice"] = "Your reservation request was sent. We will confirm by email or phone.";
         return RedirectToAction(nameof(Sent));
     }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        _logger.LogError(
+            ex,
+            "Reservation inquiry delivery failed.");
+
+        ModelState.AddModelError(
+            string.Empty,
+            "We could not send your request right now. Please call us or try again later.");
+
+        return View(model);
+    }
+}
+
 
     [HttpGet]
     public IActionResult Message()

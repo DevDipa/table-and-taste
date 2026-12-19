@@ -10,7 +10,7 @@
     <h1 class="tt-heading mb-3">Book a table.</h1>
     <p class="tt-lead mb-4">Choose a branch and your preferred time. This sends a reservation request to our team &mdash; we&rsquo;ll confirm availability by email or phone.</p>
 
-    <form asp-action="Reserve" method="post" novalidate>
+    <form asp-action="Reserve" method="post">
       <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
       <div class="row g-3">
         <div class="col-md-6 mb-3">
@@ -58,6 +58,7 @@
           <div class="form-text">Preferred arrival time.</div>
           <span asp-validation-for="PreferredTime" class="text-danger small"></span>
         </div>
+
       </div>
 
       <div class="mb-3">

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TableAndTaste.Web.Models.Contact;
 
-public sealed class ReservationInquiryInput
+public sealed class ReservationInquiryInput : IValidatableObject
 {
     [Required]
     [Display(Name = "Branch")]
