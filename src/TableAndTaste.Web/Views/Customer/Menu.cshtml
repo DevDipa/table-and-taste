@@ -193,8 +193,8 @@
                 const row = document.createElement('div');
                 row.className = 'cm-cart-line';
                 const mods = line.mods.length ? `<div class="cm-cart-mods">${line.mods.map(m=>m.name).join(', ')}</div>` : '';
-                row.innerHTML = `<div><div class="cm-cart-name">${line.qty} Ã— ${line.name}</div>${mods}</div>
-                    <div class="cm-cart-right"><span>${fmt(lineTotal)}</span><button type="button" class="cm-remove" data-remove="${idx}" aria-label="Remove">Ã—</button></div>`;
+                row.innerHTML = `<div><div class="cm-cart-name">${line.qty}${line.name}-</div>${mods}</div>
+                    <div class="cm-cart-right"><span>${fmt(lineTotal)}</span><button type="button" class="cm-remove" data-remove="${idx}" aria-label="Remove"></button></div>`;
                 list.appendChild(row);
 
                 addHidden(lines, `Items[${idx}].MenuItemId`, line.id);
