@@ -1,0 +1,78 @@
+﻿@model BillingIndexViewModel
+@{
+    ViewData["Title"] = "Billing";
+}
+
+@if (TempData["BillingSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+@if (TempData["BillingError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Cashier</span>
+        <h1>Billing</h1>
+        <p>Track bills, record payments, and print receipts for @Model.BranchName.</p>
+        <p class="tt-head-support">
+            <strong>@Model.OpenCount</strong> open,
+            <strong>@Model.PaidTodayCount</strong> paid today (@Model.Currency @Model.PaidTodayTotal.ToString("N2"))
+        </p>
+    </div>
+    <div class="tt-page-actions">
+        @if (Model.CanManagePolicy)
+        {
+            <a class="tt-btn" asp-area="Admin" asp-controller="Billing" asp-action="Policy">
+                <partial name="_Icon" model="@("settings")" />
+                Billing policy
+            </a>
+        }
+    </div>
+</div>
+
+<div class="card tt-card">
+    <div class="card-header">
+        <h2 class="card-title">Bills</h2>
+        <span class="card-subtitle">Latest bills for this branch</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tt-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Bill</th>
+                    <th>Order</th>
+                    <th>Table</th>
+                    <th>Status</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Due</th>
+                    <th>Created</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var bill in Model.Bills)
+            {
+                <tr>
+                    <td><strong>@bill.BillNumber</strong></td>
+                    <td>#@bill.OrderNumber</td>
+                    <td>@bill.TableLabel</td>
+                    <td><span class="badge @bill.StatusTone">@bill.StatusLabel</span></td>
+                    <td class="text-end">@Model.Currency @bill.GrandTotal.ToString("N2")</td>
+                    <td class="text-end">@Model.Currency @bill.DueAmount.ToString("N2")</td>
+                    <td>@bill.CreatedLocal</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Billing" asp-action="Details" asp-route-id="@bill.Id">Open</a>
+                    </td>
+                </tr>
+            }
+            @if (Model.Bills.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-secondary py-4">No bills yet. Send a served order to billing.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

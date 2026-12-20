@@ -117,13 +117,15 @@
                             <span class="tt-nav-badge">Soon</span>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link disabled" aria-disabled="true" tabindex="-1">
-                            <partial name="_Icon" model="@("credit-card")" />
-                            Billing
-                            <span class="tt-nav-badge">Soon</span>
-                        </a>
-                    </li>
+                    @if (isAuthenticated && (await AuthorizationService.AuthorizeAsync(User, Permissions.Payments.Read)).Succeeded)
+                    {
+                        <li class="nav-item">
+                            <a class="@NavClass("Billing")" asp-area="Admin" asp-controller="Billing" asp-action="Index" aria-current="@AriaCurrent("Billing")">
+                                <partial name="_Icon" model="@("credit-card")" />
+                                Billing
+                            </a>
+                        </li>
+                    }
                 </ul>
 
                 <div class="tt-sidebar-section">Manage</div>

@@ -195,8 +195,10 @@ public static class DbSeeder
                 OrganizationId = organization.Id,
                 TaxRate = 0m,
                 ServiceChargeRate = 0m,
-                TaxLabel = "Tax",
-                ServiceChargeLabel = "Service charge",
+                TaxLabel = string.Empty,
+                ServiceChargeLabel = string.Empty,
+                PanVatNumber = null,
+                VatOffice = null,
                 ReceiptFooter = "Thank you for dining with us.",
                 IsActive = true
             });
@@ -204,10 +206,12 @@ public static class DbSeeder
         else
         {
             billingPolicy.IsActive = true;
-            billingPolicy.TaxLabel = string.IsNullOrWhiteSpace(billingPolicy.TaxLabel) ? "Tax" : billingPolicy.TaxLabel;
-            billingPolicy.ServiceChargeLabel = string.IsNullOrWhiteSpace(billingPolicy.ServiceChargeLabel)
-                ? "Service charge"
-                : billingPolicy.ServiceChargeLabel;
+            billingPolicy.TaxRate = 0m;
+            billingPolicy.ServiceChargeRate = 0m;
+            billingPolicy.TaxLabel = string.Empty;
+            billingPolicy.ServiceChargeLabel = string.Empty;
+            billingPolicy.PanVatNumber = null;
+            billingPolicy.VatOffice = null;
             billingPolicy.ReceiptFooter = string.IsNullOrWhiteSpace(billingPolicy.ReceiptFooter)
                 ? "Thank you for dining with us."
                 : billingPolicy.ReceiptFooter;

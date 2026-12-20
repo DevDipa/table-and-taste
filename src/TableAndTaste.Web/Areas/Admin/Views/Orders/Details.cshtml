@@ -80,6 +80,13 @@
                 </button>
             </form>
         }
+        @if (Model.Status == OrderStatus.AwaitingBilling || Model.Status == OrderStatus.Completed)
+        {
+            <a class="tt-btn" asp-area="Admin" asp-controller="Billing" asp-action="Index">
+                <partial name="_Icon" model="@("receipt")" />
+                Billing
+            </a>
+        }
     </div>
 </div>
 
@@ -239,14 +246,6 @@
             </div>
             <div class="card-body">
                 <dl class="tt-summary-list mb-0">
-                    <div>
-                        <dt>Subtotal</dt>
-                        <dd>Rs. @Model.Subtotal.ToString("N2")</dd>
-                    </div>
-                    <div>
-                        <dt>Tax</dt>
-                        <dd>Rs. @Model.TaxAmount.ToString("N2")</dd>
-                    </div>
                     <div class="tt-summary-total">
                         <dt>Total</dt>
                         <dd>Rs. @Model.TotalAmount.ToString("N2")</dd>

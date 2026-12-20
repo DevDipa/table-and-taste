@@ -19,7 +19,7 @@ public class OrdersController : Controller
     private readonly IAuthorizationService _authorizationService;
     private readonly TableStatusService _tableStatusService;
     private readonly AuditLogService _auditLog;
-    private readonly BillingTransferService _billingTransfer;
+    private readonly BillingService _billing;
     private readonly ILogger<OrdersController> _logger;
 
     public OrdersController(
@@ -28,7 +28,7 @@ public class OrdersController : Controller
         IAuthorizationService authorizationService,
         TableStatusService tableStatusService,
         AuditLogService auditLog,
-        BillingTransferService billingTransfer,
+        BillingService billing,
         ILogger<OrdersController> logger)
     {
         _dbContext = dbContext;
@@ -36,7 +36,7 @@ public class OrdersController : Controller
         _authorizationService = authorizationService;
         _tableStatusService = tableStatusService;
         _auditLog = auditLog;
-        _billingTransfer = billingTransfer;
+        _billing = billing;
         _logger = logger;
     }
 
@@ -768,7 +768,7 @@ public class OrdersController : Controller
 
         try
         {
-            var result = await _billingTransfer.TransferAsync(
+            var result = await _billing.CreateOrGetBillForOrderAsync(
                 id,
                 workspace.Organization.Id,
                 workspace.Branch.Id,
@@ -781,13 +781,23 @@ public class OrdersController : Controller
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            TempData["OrderSuccess"] = $"Order #{result.OrderNumber} sent to billing.";
+            TempData["OrderSuccess"] = "Order sent to billing. Bill is ready.";
+            if (result.BillId is Guid billId)
+            {
+                return RedirectToAction("Details", "Billing", new { area = "Admin", id = billId });
+            }
+
             return RedirectToAction(nameof(Details), new { id });
         }
         catch (DbUpdateConcurrencyException)
         {
-            TempData["OrderError"] = "The order changed while it was being sent to billing. Please review and retry.";
-            _logger.LogWarning("Concurrency conflict sending order {OrderId} to billing.", id);
+            TempData["OrderError"] = "This order changed while you were working. Refresh and try again.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        catch (DbUpdateException exception)
+        {
+            _logger.LogWarning(exception, "Could not send order {OrderId} to billing.", id);
+            TempData["OrderError"] = "Could not send this order to billing. Refresh and try again.";
             return RedirectToAction(nameof(Details), new { id });
         }
     }

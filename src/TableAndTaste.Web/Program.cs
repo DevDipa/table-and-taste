@@ -151,7 +151,7 @@ builder.Services.AddScoped<StaffWorkspace>();
 builder.Services.AddScoped<MasterDataImporter>();
 builder.Services.AddScoped<TableQrService>();
 builder.Services.AddScoped<TableStatusService>();
-builder.Services.AddScoped<BillingTransferService>();
+builder.Services.AddScoped<BillingService>();
 builder.Services.AddDataProtection();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
