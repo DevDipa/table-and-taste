@@ -1,0 +1,91 @@
+﻿@model BillDetailsViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = $"Receipt {Model.BillNumber}";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Receipt @Model.BillNumber</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; color: #111; }
+        .receipt { max-width: 720px; margin: 0 auto; }
+        h1,h2,p { margin: 0; }
+        .muted { color: #555; }
+        .head { text-align: center; margin-bottom: 16px; }
+        .meta { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 8px 4px; border-bottom: 1px solid #ddd; vertical-align: top; }
+        th { text-align: left; font-size: 13px; }
+        .num { text-align: right; }
+        .totals { margin-top: 16px; margin-left: auto; width: 320px; }
+        .totals .row { display: flex; justify-content: space-between; padding: 4px 0; }
+        .totals .grand { font-weight: 700; font-size: 18px; border-top: 1px solid #111; margin-top: 6px; padding-top: 8px; }
+        .footer { margin-top: 24px; text-align: center; font-size: 13px; }
+        .actions { margin: 16px 0; text-align: center; }
+        @@media print { .actions { display: none; } body { margin: 8px; } }
+    </style>
+</head>
+<body>
+<div class="receipt">
+    <div class="actions">
+        <button onclick="window.print()">Print</button>
+        <a href="@Url.Action("Details", "Billing", new { area = "Admin", id = Model.Id })">Back to bill</a>
+    </div>
+    <div class="head">
+        <h1>@Model.OrganizationName</h1>
+        <p class="muted">@Model.BranchName</p>
+        <h2 style="margin-top:10px;">Receipt</h2>
+        <p class="muted">@Model.BillNumber</p>
+    </div>
+
+    <div class="meta">
+        <div>
+            <div><strong>Order:</strong> #@Model.OrderNumber</div>
+            <div><strong>Table:</strong> @(Model.TableLabel ?? "-")</div>
+            <div><strong>Guest:</strong> @(Model.GuestName ?? "-")</div>
+        </div>
+        <div style="text-align:right;">
+            <div><strong>Date:</strong> @Model.CreatedLocal</div>
+            <div><strong>Status:</strong> @Model.StatusLabel</div>
+            @if(!string.IsNullOrWhiteSpace(Model.SettledLocal)){<div><strong>Settled:</strong> @Model.SettledLocal</div>}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            <tr>
+                <td>
+                    @line.Name
+                    @if(!string.IsNullOrWhiteSpace(line.ModifierDetails)){<div class="muted" style="font-size:12px;">@line.ModifierDetails</div>}
+                </td>
+                <td class="num">@line.Quantity</td>
+                <td class="num">@Model.Currency @((line.UnitPrice + line.ModifierTotal).ToString("N2"))</td>
+                <td class="num">@Model.Currency @line.LineTotal.ToString("N2")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <div class="row"><span>Subtotal</span><span>@Model.Currency @Model.Subtotal.ToString("N2")</span></div>
+        <div class="row"><span>Discount</span><span>- @Model.Currency @Model.DiscountAmount.ToString("N2")</span></div>
+        <div class="row grand"><span>Grand total</span><span>@Model.Currency @Model.GrandTotal.ToString("N2")</span></div>
+        <div class="row"><span>Paid</span><span>@Model.Currency @Model.PaidAmount.ToString("N2")</span></div>
+        <div class="row"><span>Due</span><span>@Model.Currency @Model.DueAmount.ToString("N2")</span></div>
+    </div>
+
+    <div class="footer">
+        <p>@Model.ReceiptFooter</p>
+        <p class="muted">Generated from Table &amp; Taste</p>
+    </div>
+</div>
+</body>
+</html>

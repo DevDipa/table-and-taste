@@ -1,0 +1,164 @@
+﻿@model BillDetailsViewModel
+@{
+    ViewData["Title"] = $"Bill {Model.BillNumber}";
+}
+
+@if (TempData["BillingSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+@if (TempData["BillingError"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Bill</span>
+        <h1>@Model.BillNumber <span class="badge @Model.StatusTone">@Model.StatusLabel</span></h1>
+        <p>Order #@Model.OrderNumber @if(!string.IsNullOrWhiteSpace(Model.TableLabel)){<span>- Table @Model.TableLabel</span>} @if(!string.IsNullOrWhiteSpace(Model.GuestName)){<span>- @Model.GuestName</span>}</p>
+        <p class="tt-head-support">Created @Model.CreatedLocal @if(!string.IsNullOrWhiteSpace(Model.SettledLocal)){<span>(settled @Model.SettledLocal)</span>}</p>
+        @if (!string.IsNullOrWhiteSpace(Model.VoidReason)) { <p class="text-danger">Void reason: @Model.VoidReason</p> }
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Billing" asp-action="Index"><partial name="_Icon" model="@("chevron-left")" />All bills</a>
+        <a class="tt-btn" asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId"><partial name="_Icon" model="@("shopping-bag")" />Order</a>
+        <a class="tt-btn tt-btn-primary" asp-area="Admin" asp-controller="Billing" asp-action="Receipt" asp-route-id="@Model.Id" target="_blank"><partial name="_Icon" model="@("printer")" />Receipt</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="card tt-card">
+            <div class="card-header"><h2 class="card-title">Items</h2></div>
+            <div class="table-responsive">
+                <table class="table tt-table table-vcenter">
+                    <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Unit</th><th class="text-end">Line total</th></tr></thead>
+                    <tbody>
+                    @foreach (var line in Model.Lines)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@line.Name</strong>
+                                @if(!string.IsNullOrWhiteSpace(line.ModifierDetails)){<div class="text-secondary small">@line.ModifierDetails</div>}
+                                @if(!string.IsNullOrWhiteSpace(line.Notes)){<div class="text-secondary small">Note: @line.Notes</div>}
+                            </td>
+                            <td class="text-end">@line.Quantity</td>
+                            <td class="text-end">@Model.Currency @((line.UnitPrice + line.ModifierTotal).ToString("N2"))</td>
+                            <td class="text-end">@Model.Currency @line.LineTotal.ToString("N2")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card tt-card mt-3">
+            <div class="card-header"><h2 class="card-title">Payments</h2></div>
+            <div class="table-responsive">
+                <table class="table tt-table table-vcenter">
+                    <thead><tr><th>When</th><th>Method</th><th>Status</th><th>Reference</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Payments)
+                    {
+                        <tr>
+                            <td>@p.ReceivedLocal</td>
+                            <td>@p.Method</td>
+                            <td>@p.Status</td>
+                            <td>@(p.Reference ?? "-") @if(p.CashReceived.HasValue){<span class="text-secondary small">(cash @Model.Currency @p.CashReceived.Value.ToString("N2"), change @Model.Currency @((p.ChangeReturned ?? 0).ToString("N2")))</span>}</td>
+                            <td class="text-end">@Model.Currency @p.Amount.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (Model.Payments.Count == 0) { <tr><td colspan="5" class="text-center text-secondary py-3">No payments recorded.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="card tt-card mb-3">
+            <div class="card-header"><h2 class="card-title">Summary</h2></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-7">Subtotal</dt><dd class="col-5 text-end">@Model.Currency @Model.Subtotal.ToString("N2")</dd>
+                    <dt class="col-7">Discount</dt><dd class="col-5 text-end">- @Model.Currency @Model.DiscountAmount.ToString("N2")</dd>
+                    <dt class="col-7 fs-3">Grand total</dt><dd class="col-5 text-end fs-3"><strong>@Model.Currency @Model.GrandTotal.ToString("N2")</strong></dd>
+                    <dt class="col-7">Paid</dt><dd class="col-5 text-end">@Model.Currency @Model.PaidAmount.ToString("N2")</dd>
+                    <dt class="col-7">Due</dt><dd class="col-5 text-end"><strong>@Model.Currency @Model.DueAmount.ToString("N2")</strong></dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.CanManage)
+        {
+            <div class="card tt-card mb-3">
+                <div class="card-header"><h2 class="card-title">Discount</h2></div>
+                <div class="card-body">
+                    <form asp-action="ApplyDiscount" method="post" class="row g-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="BillId" value="@Model.Id" />
+                        <div class="col-8">
+                            <label class="form-label">Discount amount</label>
+                            <input class="form-control" type="number" step="0.01" min="0" max="@Model.Subtotal" name="DiscountAmount" value="@Model.DiscountAmount.ToString("0.00")" />
+                        </div>
+                        <div class="col-4 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary w-100" type="submit">Apply</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card tt-card mb-3">
+                <div class="card-header"><h2 class="card-title">Record payment</h2></div>
+                <div class="card-body">
+                    <form asp-action="RecordPayment" method="post" class="row g-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="BillId" value="@Model.Id" />
+                        <input type="hidden" name="IdempotencyKey" value="@Guid.NewGuid().ToString("N")" />
+                        <div class="col-12">
+                            <label class="form-label">Method</label>
+                            <select class="form-select" name="Method">
+                                <option value="Cash" selected>Cash</option>
+                                <option value="QR">QR (manual)</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Amount</label>
+                            <input class="form-control" type="number" step="0.01" min="0.01" name="Amount" value="@Model.DueAmount.ToString("0.00")" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Cash received</label>
+                            <input class="form-control" type="number" step="0.01" min="0" name="CashReceived" value="@Model.DueAmount.ToString("0.00")" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">QR/reference (for QR)</label>
+                            <input class="form-control" type="text" name="Reference" maxlength="128" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <input class="form-control" type="text" name="Notes" maxlength="500" />
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-primary w-100" type="submit">Record payment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card tt-card border-danger-lt">
+                <div class="card-header"><h2 class="card-title text-danger">Void bill</h2></div>
+                <div class="card-body">
+                    <form asp-action="Void" method="post" onsubmit="return confirm('Void this bill? This cannot be undone.');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="BillId" value="@Model.Id" />
+                        <label class="form-label">Reason</label>
+                        <input class="form-control mb-2" type="text" name="Reason" maxlength="500" required />
+                        <button class="btn btn-outline-danger w-100" type="submit">Void bill</button>
+                    </form>
+                    <p class="text-secondary small mt-2 mb-0">Bills with confirmed payments cannot be voided.</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>

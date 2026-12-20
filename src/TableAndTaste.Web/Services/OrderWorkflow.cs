@@ -42,7 +42,8 @@ public static class OrderWorkflow
                 .Where(item => item.Status != OrderItemStatus.Cancelled)
                 .Sum(item => item.LineTotal),
             2);
-        order.TotalAmount = Math.Round(order.Subtotal + order.TaxAmount, 2);
+        order.TaxAmount = 0m;
+        order.TotalAmount = order.Subtotal;
         order.UpdatedAtUtc = DateTime.UtcNow;
     }
 

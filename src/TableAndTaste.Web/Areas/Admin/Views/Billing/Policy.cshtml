@@ -1,0 +1,36 @@
+﻿@model BillingPolicyViewModel
+@{
+    ViewData["Title"] = "Billing policy";
+}
+
+@if (TempData["BillingSuccess"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+<div class="tt-page-head">
+    <div>
+        <span class="tt-eyebrow mb-2">Settings</span>
+        <h1>Billing policy</h1>
+        <p>Organization-wide receipt settings. Service charge and tax are not applied.</p>
+    </div>
+    <div class="tt-page-actions">
+        <a class="tt-btn" asp-area="Admin" asp-controller="Billing" asp-action="Index"><partial name="_Icon" model="@("chevron-left")" />Back to billing</a>
+    </div>
+</div>
+
+<div class="card tt-card" style="max-width: 860px;">
+    <div class="card-body">
+        <form asp-action="Policy" method="post" class="row g-3">
+            @Html.AntiForgeryToken()
+            <div class="col-12">
+                <label asp-for="ReceiptFooter" class="form-label"></label>
+                <textarea asp-for="ReceiptFooter" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="ReceiptFooter" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">Save policy</button>
+            </div>
+        </form>
+    </div>
+</div>
